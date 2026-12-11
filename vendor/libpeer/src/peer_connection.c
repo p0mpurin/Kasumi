@@ -1336,6 +1336,10 @@ void peer_connection_set_max_video_hold_ms(PeerConnection* pc, uint32_t max_ms) 
   if (pc) pc->max_video_hold_ms = max_ms;
 }
 
+void peer_connection_set_triggered_checks(PeerConnection* pc, int on) {
+  if (pc) pc->agent.triggered_checks = on ? 1 : 0;
+}
+
 uint32_t peer_connection_get_video_hold_ms(PeerConnection* pc) {
   if (!pc) return 0;
   return pc->vrtp_decoder.max_hold_ms ? pc->vrtp_decoder.max_hold_ms : RTP_REORDER_MAX_HOLD_MS;

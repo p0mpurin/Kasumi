@@ -60,6 +60,9 @@ struct Agent {
   int b_host_addr;
   uint64_t binding_request_time;
   uint32_t last_binding_request_sent_ms;
+  /* Answer an inbound check with our own at once and learn peer-reflexive
+   * remotes (Kasumi: Xbox Remote Play only; off for every other stream). */
+  int triggered_checks;
   uint32_t smoothed_binding_rtt_ms;
   uint32_t gather_requests_sent;
   uint32_t gather_responses_received;
