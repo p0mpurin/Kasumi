@@ -234,181 +234,181 @@
 3ds/screens.c:2382	Dim lower screen
 3ds/screens.c:2390	Shown
 3ds/screens.c:2391	Hidden
-3ds/screens.c:2394	Fortnite on Xbox
-3ds/screens.c:2394	A second game in a row
-3ds/screens.c:2394	Clearer error messages
-3ds/screens.c:2413	Kasumi was updated
-3ds/screens.c:2415	CONTINUE
-3ds/screens.c:2430	TRY IT
-3ds/screens.c:2431	NEXT
-3ds/screens.c:2438	JOIN THE KASUMI DISCORD
-3ds/screens.c:2440	New versions first, help from other players, and a say in what Kasumi gets next.
-3ds/screens.c:2441	discord.gg/K9Jy3t7YHE
-3ds/screens.c:2442	Also in Settings > System > Kasumi Discord
-3ds/screens.c:2449	SCAN WITH YOUR PHONE
-3ds/screens.c:2466	Skip
-3ds/screens.c:2481	Settings, games and messages follow.
-3ds/screens.c:2488	3DS
-3ds/screens.c:2499	Cross  ·  Circle
-3ds/screens.c:2500	LB  ·  RB  ·  LT  ·  RT
-3ds/screens.c:2500	Square  ·  Triangle
-3ds/screens.c:2501	Menu  ·  View
-3ds/screens.c:2511	GETTING STARTED
-3ds/screens.c:2532	SKIP
-3ds/screens.c:2546	Signed in; session %s
-3ds/screens.c:2547	Paired with %.60s
-3ds/screens.c:2618	Kasumi game hub
-3ds/screens.c:2618	Welcome! Where are your games?
-3ds/screens.c:2670	Most Xbox games stream at a size the 3DS can't show yet. Back when they do.
-3ds/screens.c:2694	GeForce NOW
-3ds/screens.c:2694	Xbox
-3ds/screens.c:2694	Steam Link
-3ds/screens.c:2701	EXIT
-3ds/screens.c:2714	Your 3DS clock says %s. Set the date and time in System Settings first, or the sign-in fails.
-3ds/screens.c:2718	Turn the PC on and start Steam. Kasumi finds
-3ds/screens.c:2719	it and shows a code to type into Steam there.
-3ds/screens.c:2720	The stream stays on your Wi-Fi.
-3ds/screens.c:2722	Sign-in happens on your phone or computer:
-3ds/screens.c:2723	no password is typed on this console.
-3ds/screens.c:2740	Go to the PC named above.
-3ds/screens.c:2740	Open the address shown above.
-3ds/screens.c:2741	Steam shows Authorize Device.
-3ds/screens.c:2741	Sign in to your Microsoft account.
-3ds/screens.c:2742	Sign in to your NVIDIA account.
-3ds/screens.c:2743	Enter the code. Kasumi continues
-3ds/screens.c:2752	on its own.
-3ds/screens.c:2756	The pairing stays on this console's SD card; the stream never leaves your Wi-Fi. Kasumi is unofficial, not made by Valve.
-3ds/screens.c:2758	Your login stays on this console's SD card only. Kasumi is unofficial, not made by Microsoft.
-3ds/screens.c:2759	Your login stays on this console's SD card only. Kasumi is unofficial, not made by NVIDIA.
-3ds/screens.c:2761	NEW CODE
-3ds/screens.c:2771	Your PCs: pick the one to stream from
-3ds/screens.c:2773	IN USE - A RELOADS ITS GAMES
-3ds/screens.c:2773	STREAM FROM THIS PC
-3ds/screens.c:2778	Up to four PCs; pair another one below.
-3ds/screens.c:2779	PAIR ANOTHER PC
-3ds/screens.c:2781	FORGET THIS PC
-3ds/screens.c:2789	On
-3ds/screens.c:2790	Standby
-3ds/screens.c:2791	Off
-3ds/screens.c:2791	Status unknown
-3ds/screens.c:2792	Remote Play disabled
-3ds/screens.c:2792	Away from home
-3ds/screens.c:2792	Ready
-3ds/screens.c:2802	Your Xbox consoles: A connects, X wakes
-3ds/screens.c:2813	No Xbox consoles loaded yet. Tap REFRESH.
-3ds/screens.c:2816	720p Remote Play · Standby consoles wake on connect
-3ds/screens.c:2817	WAKE UP
-3ds/screens.c:2819	REFRESH
-3ds/screens.c:2864	No game selected
-3ds/screens.c:2865	Load your library or search
-3ds/screens.c:2881	OPEN GAME
-3ds/screens.c:2881	SHOW ALL GAMES
-3ds/screens.c:2881	LOAD LIBRARY
-3ds/screens.c:2890	LIBRARY
-3ds/screens.c:2890	CONSOLES
-3ds/screens.c:2893	SEARCH
-3ds/screens.c:2955	HOLD L TO AIM
-3ds/screens.c:2955	HOLD ZL TO AIM
-3ds/screens.c:2963	SMOOTH
-3ds/screens.c:2964	SHARP
-3ds/screens.c:3027	XBOX
-3ds/screens.c:3027	PLAYSTATION
-3ds/screens.c:3031	L  %s     ZL  %s     R  %s     ZR  %s
-3ds/screens.c:3061	SIGN OUT
-3ds/screens.c:3075	Cloud session
-3ds/screens.c:3080	WI-FI
-3ds/screens.c:3085	EST. WAIT
-3ds/screens.c:3087	~%d min
-3ds/screens.c:3089	~1 min
-3ds/screens.c:3089	Soon
-3ds/screens.c:3096	Weak Wi-Fi: move closer to the router.
-3ds/screens.c:3099	RETRY
-3ds/screens.c:3100	LEAVE
-3ds/screens.c:3124	DRAG TO MOVE THE VIEW
-3ds/screens.c:3141	MOUSE & KEYBOARD
-3ds/screens.c:3142	Drag here to move, tap to click
-3ds/screens.c:3143	C-Stick moves, A clicks, KEYS types
-3ds/screens.c:3144	Tap MOUSE again for controller mode
-3ds/screens.c:3155	POSITION LAYOUT
-3ds/screens.c:3155	LETTER LAYOUT
-3ds/screens.c:3164	MBPS
-3ds/screens.c:3164	PING MS
-3ds/screens.c:3164	RESENT/S
-3ds/screens.c:3195	STREAM MENU
-3ds/screens.c:3196	LAYOUT: POS
-3ds/screens.c:3196	LAYOUT: ABC
-3ds/screens.c:3197	GYRO: ON
-3ds/screens.c:3198	GYRO: AIM
-3ds/screens.c:3198	GYRO: OFF
-3ds/screens.c:3199	SAVE ZONE
-3ds/screens.c:3199	CLEAR ZONES
-3ds/screens.c:3201	RESUME
-3ds/screens.c:3201	SCREENSHOT
-3ds/screens.c:3201	CONTROLS
-3ds/screens.c:3202	SOUND: OFF
-3ds/screens.c:3202	SOUND: ON
-3ds/screens.c:3202	DISCONNECT
-3ds/screens.c:3251	TOUCH
-3ds/screens.c:3251	Tap: click there · hold: right-click
-3ds/screens.c:3251	Drag: move · tap: click
-3ds/screens.c:3252	Left click (hold to drag)
-3ds/screens.c:3253	Right click
-3ds/screens.c:3254	Mouse wheel
-3ds/screens.c:3254	Move the mouse
-3ds/screens.c:3255	CIRCLE
-3ds/screens.c:3255	Left stick
-3ds/screens.c:3256	KEYS
-3ds/screens.c:3256	Type on the PC's keyboard
-3ds/screens.c:3257	MOUSE
-3ds/screens.c:3257	Show the game here, tap to click
-3ds/screens.c:3258	Back to controller mode
-3ds/screens.c:3259	START+SELECT
-3ds/screens.c:3259	Hold for the stream menu
-3ds/screens.c:3266	Right stick + gyro
-3ds/screens.c:3266	Right stick
-3ds/screens.c:3267	ZL ZR
-3ds/screens.c:3267	LB / RB
-3ds/screens.c:3268	LT / RT triggers
-3ds/screens.c:3268	L2 / R2 triggers
-3ds/screens.c:3269	Menu
-3ds/screens.c:3270	View
-3ds/screens.c:3270	Share / View
-3ds/screens.c:3271	LS / RS / Xbox · middle: both
-3ds/screens.c:3271	L3 / R3 / PS · middle: both
-3ds/screens.c:3274	Your own button mapping is in use
-3ds/screens.c:3276	Gyro aim: %s  ·  change it in the stream menu
-3ds/screens.c:3312	Hold START + SELECT for the menu
-3ds/screens.c:3364	MIC ON
-3ds/screens.c:3364	MIC OFF
-3ds/screens.c:3392	%u FPS
-3ds/screens.c:3393	%.1f MBPS
-3ds/screens.c:3394	%d MS
-3ds/screens.c:3395	%u RESENT
-3ds/screens.c:3443	PUSH TO LOOK
-3ds/screens.c:3443	DRAG TO LOOK
-3ds/screens.c:3445	DOUBLE-TAP  RS
-3ds/screens.c:3445	DOUBLE-TAP  R3
-3ds/screens.c:3451	LS+RS
-3ds/screens.c:3452	HIDE
-3ds/screens.c:3530	DRAG TO CHOOSE THE SPOT
-3ds/screens.c:3554	LS + RS
-3ds/screens.c:3576	GYRO
-3ds/screens.c:3598	ZONE %d
-3ds/screens.c:3600	PICTURE
-3ds/screens.c:3600	ZOOM
-3ds/screens.c:3600	MENU
-3ds/screens.c:3634	WELCOME BACK
-3ds/screens.c:3637	Paused %u min · still connected
-3ds/screens.c:3639	Paused %u s · still connected
-3ds/screens.c:3668	PLAY ANYWAY
-3ds/screens.c:3682	QUIT GAME
-3ds/screens.c:3688	TRY NOW
-3ds/screens.c:3688	END IT
-3ds/screens.c:3690	STOP
-3ds/screens.c:3695	SEND
-3ds/screens.c:3695	SHARE
-3ds/screens.c:3700	END GAME
-3ds/screens.c:3700	NO THANKS
+3ds/screens.c:2399	XBOX
+3ds/screens.c:2413	Xbox sign-ins and queues
+3ds/screens.c:2413	Steam Link's PC list
+3ds/screens.c:2414	Resuming an Xbox session
+3ds/screens.c:2433	Kasumi was updated
+3ds/screens.c:2435	CONTINUE
+3ds/screens.c:2450	TRY IT
+3ds/screens.c:2451	NEXT
+3ds/screens.c:2458	JOIN THE KASUMI DISCORD
+3ds/screens.c:2460	New versions first, help from other players, and a say in what Kasumi gets next.
+3ds/screens.c:2461	discord.gg/K9Jy3t7YHE
+3ds/screens.c:2462	Also in Settings > System > Kasumi Discord
+3ds/screens.c:2469	SCAN WITH YOUR PHONE
+3ds/screens.c:2486	Skip
+3ds/screens.c:2501	Settings, games and messages follow.
+3ds/screens.c:2508	3DS
+3ds/screens.c:2519	Cross  ·  Circle
+3ds/screens.c:2520	LB  ·  RB  ·  LT  ·  RT
+3ds/screens.c:2520	Square  ·  Triangle
+3ds/screens.c:2521	Menu  ·  View
+3ds/screens.c:2531	GETTING STARTED
+3ds/screens.c:2552	SKIP
+3ds/screens.c:2566	Signed in; session %s
+3ds/screens.c:2567	Paired with %.60s
+3ds/screens.c:2638	Kasumi game hub
+3ds/screens.c:2638	Welcome! Where are your games?
+3ds/screens.c:2690	Most Xbox games stream at a size the 3DS can't show yet. Back when they do.
+3ds/screens.c:2714	GeForce NOW
+3ds/screens.c:2714	Xbox
+3ds/screens.c:2714	Steam Link
+3ds/screens.c:2721	EXIT
+3ds/screens.c:2734	Your 3DS clock says %s. Set the date and time in System Settings first, or the sign-in fails.
+3ds/screens.c:2738	Turn the PC on and start Steam. Kasumi finds
+3ds/screens.c:2739	it and shows a code to type into Steam there.
+3ds/screens.c:2740	The stream stays on your Wi-Fi.
+3ds/screens.c:2742	Sign-in happens on your phone or computer:
+3ds/screens.c:2743	no password is typed on this console.
+3ds/screens.c:2760	Go to the PC named above.
+3ds/screens.c:2760	Open the address shown above.
+3ds/screens.c:2761	Steam shows Authorize Device.
+3ds/screens.c:2761	Sign in to your Microsoft account.
+3ds/screens.c:2762	Sign in to your NVIDIA account.
+3ds/screens.c:2763	Enter the code. Kasumi continues
+3ds/screens.c:2772	on its own.
+3ds/screens.c:2776	The pairing stays on this console's SD card; the stream never leaves your Wi-Fi. Kasumi is unofficial, not made by Valve.
+3ds/screens.c:2778	Your login stays on this console's SD card only. Kasumi is unofficial, not made by Microsoft.
+3ds/screens.c:2779	Your login stays on this console's SD card only. Kasumi is unofficial, not made by NVIDIA.
+3ds/screens.c:2781	NEW CODE
+3ds/screens.c:2791	Your PCs: pick the one to stream from
+3ds/screens.c:2793	IN USE - A RELOADS ITS GAMES
+3ds/screens.c:2793	STREAM FROM THIS PC
+3ds/screens.c:2798	Up to four PCs; pair another one below.
+3ds/screens.c:2799	PAIR ANOTHER PC
+3ds/screens.c:2801	FORGET THIS PC
+3ds/screens.c:2809	On
+3ds/screens.c:2810	Standby
+3ds/screens.c:2811	Off
+3ds/screens.c:2811	Status unknown
+3ds/screens.c:2812	Remote Play disabled
+3ds/screens.c:2812	Away from home
+3ds/screens.c:2812	Ready
+3ds/screens.c:2822	Your Xbox consoles: A connects, X wakes
+3ds/screens.c:2833	No Xbox consoles loaded yet. Tap REFRESH.
+3ds/screens.c:2836	720p Remote Play · Standby consoles wake on connect
+3ds/screens.c:2837	WAKE UP
+3ds/screens.c:2839	REFRESH
+3ds/screens.c:2884	No game selected
+3ds/screens.c:2885	Load your library or search
+3ds/screens.c:2901	OPEN GAME
+3ds/screens.c:2901	SHOW ALL GAMES
+3ds/screens.c:2901	LOAD LIBRARY
+3ds/screens.c:2910	LIBRARY
+3ds/screens.c:2910	CONSOLES
+3ds/screens.c:2913	SEARCH
+3ds/screens.c:2975	HOLD L TO AIM
+3ds/screens.c:2975	HOLD ZL TO AIM
+3ds/screens.c:2983	SMOOTH
+3ds/screens.c:2984	SHARP
+3ds/screens.c:3047	PLAYSTATION
+3ds/screens.c:3051	L  %s     ZL  %s     R  %s     ZR  %s
+3ds/screens.c:3081	SIGN OUT
+3ds/screens.c:3095	Cloud session
+3ds/screens.c:3100	WI-FI
+3ds/screens.c:3105	EST. WAIT
+3ds/screens.c:3107	~%d min
+3ds/screens.c:3109	~1 min
+3ds/screens.c:3109	Soon
+3ds/screens.c:3116	Weak Wi-Fi: move closer to the router.
+3ds/screens.c:3119	RETRY
+3ds/screens.c:3120	LEAVE
+3ds/screens.c:3144	DRAG TO MOVE THE VIEW
+3ds/screens.c:3161	MOUSE & KEYBOARD
+3ds/screens.c:3162	Drag here to move, tap to click
+3ds/screens.c:3163	C-Stick moves, A clicks, KEYS types
+3ds/screens.c:3164	Tap MOUSE again for controller mode
+3ds/screens.c:3175	POSITION LAYOUT
+3ds/screens.c:3175	LETTER LAYOUT
+3ds/screens.c:3184	MBPS
+3ds/screens.c:3184	PING MS
+3ds/screens.c:3184	RESENT/S
+3ds/screens.c:3215	STREAM MENU
+3ds/screens.c:3216	LAYOUT: POS
+3ds/screens.c:3216	LAYOUT: ABC
+3ds/screens.c:3217	GYRO: ON
+3ds/screens.c:3218	GYRO: AIM
+3ds/screens.c:3218	GYRO: OFF
+3ds/screens.c:3219	SAVE ZONE
+3ds/screens.c:3219	CLEAR ZONES
+3ds/screens.c:3221	RESUME
+3ds/screens.c:3221	SCREENSHOT
+3ds/screens.c:3221	CONTROLS
+3ds/screens.c:3222	SOUND: OFF
+3ds/screens.c:3222	SOUND: ON
+3ds/screens.c:3222	DISCONNECT
+3ds/screens.c:3271	TOUCH
+3ds/screens.c:3271	Tap: click there · hold: right-click
+3ds/screens.c:3271	Drag: move · tap: click
+3ds/screens.c:3272	Left click (hold to drag)
+3ds/screens.c:3273	Right click
+3ds/screens.c:3274	Mouse wheel
+3ds/screens.c:3274	Move the mouse
+3ds/screens.c:3275	CIRCLE
+3ds/screens.c:3275	Left stick
+3ds/screens.c:3276	KEYS
+3ds/screens.c:3276	Type on the PC's keyboard
+3ds/screens.c:3277	MOUSE
+3ds/screens.c:3277	Show the game here, tap to click
+3ds/screens.c:3278	Back to controller mode
+3ds/screens.c:3279	START+SELECT
+3ds/screens.c:3279	Hold for the stream menu
+3ds/screens.c:3286	Right stick + gyro
+3ds/screens.c:3286	Right stick
+3ds/screens.c:3287	ZL ZR
+3ds/screens.c:3287	LB / RB
+3ds/screens.c:3288	LT / RT triggers
+3ds/screens.c:3288	L2 / R2 triggers
+3ds/screens.c:3289	Menu
+3ds/screens.c:3290	View
+3ds/screens.c:3290	Share / View
+3ds/screens.c:3291	LS / RS / Xbox · middle: both
+3ds/screens.c:3291	L3 / R3 / PS · middle: both
+3ds/screens.c:3294	Your own button mapping is in use
+3ds/screens.c:3296	Gyro aim: %s  ·  change it in the stream menu
+3ds/screens.c:3332	Hold START + SELECT for the menu
+3ds/screens.c:3384	MIC ON
+3ds/screens.c:3384	MIC OFF
+3ds/screens.c:3412	%u FPS
+3ds/screens.c:3413	%.1f MBPS
+3ds/screens.c:3414	%d MS
+3ds/screens.c:3415	%u RESENT
+3ds/screens.c:3463	PUSH TO LOOK
+3ds/screens.c:3463	DRAG TO LOOK
+3ds/screens.c:3465	DOUBLE-TAP  RS
+3ds/screens.c:3465	DOUBLE-TAP  R3
+3ds/screens.c:3471	LS+RS
+3ds/screens.c:3472	HIDE
+3ds/screens.c:3550	DRAG TO CHOOSE THE SPOT
+3ds/screens.c:3574	LS + RS
+3ds/screens.c:3596	GYRO
+3ds/screens.c:3618	ZONE %d
+3ds/screens.c:3620	PICTURE
+3ds/screens.c:3620	ZOOM
+3ds/screens.c:3620	MENU
+3ds/screens.c:3654	WELCOME BACK
+3ds/screens.c:3657	Paused %u min · still connected
+3ds/screens.c:3659	Paused %u s · still connected
+3ds/screens.c:3688	PLAY ANYWAY
+3ds/screens.c:3702	QUIT GAME
+3ds/screens.c:3708	TRY NOW
+3ds/screens.c:3708	END IT
+3ds/screens.c:3710	STOP
+3ds/screens.c:3715	SEND
+3ds/screens.c:3715	SHARE
+3ds/screens.c:3720	END GAME
+3ds/screens.c:3720	NO THANKS
 vita/screens.c:566	Xbox Cloud Gaming is paused for now. Back when it streams again.
 vita/screens.c:568	ENTER
 vita/screens.c:568	SET UP
@@ -817,24 +817,11 @@ screens_model.c:1185	Steam Link: start games from Big Picture. On the PC desktop
 screens_model.c:1187	WHERE THINGS ARE
 screens_model.c:1188	Settings has six parts, from Controls to Account. Each game has its own options too: X on its page.
 screens_model.c:1189	Settings > System > Getting started shows this tour again.
-screens_model.c:1193	WINTER THEME
-screens_model.c:1194	Yuki brings ice to the lower screen and snow over the menus. Until 7 January it snows in every theme.
-screens_model.c:1195	Settings > Sound & look > Theme
-screens_model.c:1196	TAP TO CLICK
-screens_model.c:1198	On Steam Link, press MOUSE twice: the game shows on the lower screen. Tap to click, hold to right-click, C-Stick scrolls.
-screens_model.c:1201	On Steam Link, press MOUSE, then MOUSE again: tap the game to click, hold to right-click.
-screens_model.c:1203	Made for point-and-click games like Fallout.
-screens_model.c:1205	MAGNIFIER
-screens_model.c:1206	Part of the picture, bigger, on the lower screen: a minimap, ammo or small text. Drag it to pick the spot.
-screens_model.c:1208	Settings > Picture > Lower screen panel
-screens_model.c:1211	3D SLIDER
-screens_model.c:1212	Two new jobs for the 3D slider: speed up the C-Stick while you play, or dim the lower screen.
-screens_model.c:1213	Settings > Controls > 3D slider
-screens_model.c:1215	YOUR WAY
-screens_model.c:1216	A short tour sets your language, button layout and button names. The Japanese under buttons can be hidden now.
-screens_model.c:1218	Settings > System > Japanese labels
-screens_model.c:1219	FIXED
-screens_model.c:1220	Fortnite on Xbox no longer stops at 720p, a second game in a row shows its picture, and errors say what to do.
+screens_model.c:1193	XBOX REMOTE PLAY
+screens_model.c:1194	Play your own Xbox: in Xbox, press Y for your consoles and pick one. A console in standby wakes up by itself.
+screens_model.c:1196	On your Xbox, turn on Remote features
+screens_model.c:1197	FIXED
+screens_model.c:1198	Xbox sign-ins and long Xbox Cloud queues ride out short network drops, and Steam Link's PC list shows its labels again.
 main.c:181	Still working on the last request
 main.c:273	Requesting a sign-in code from NVIDIA...
 main.c:273	Requesting a sign-in code from Microsoft...

@@ -34,7 +34,7 @@ its own licence. All of these licences are compatible with GPL-3.0.
 |---|---|
 | [vita2d](https://github.com/xerpi/libvita2d) | MIT |
 | [libcurl](https://curl.se/) | curl licence (MIT-style) |
-| [OpenSSL](https://www.openssl.org/) 1.1.1 (for libcurl) | OpenSSL / SSLeay licence |
+| [OpenSSL](https://www.openssl.org/) 1.1.1 (for libcurl) | OpenSSL / SSLeay licence (linked under the GPL section 7 permission in the README) |
 | [Opus](https://opus-codec.org/) | BSD-3-Clause |
 | [zlib](https://zlib.net/), [zstd](https://github.com/facebook/zstd), libpng, libjpeg-turbo, FreeType, HarfBuzz, bzip2 (for vita2d and libcurl) | permissive |
 

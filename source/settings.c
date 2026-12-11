@@ -54,7 +54,7 @@ void settings_defaults(AppSettings *settings)
     settings->sound_effects = true;
     settings->mic = false;
     settings->discord_seen = false;
-    settings->kanji_labels = true;
+    settings->kanji_labels = false;
     settings->lower_panel = LOWER_PANEL_STATS;
     settings->guide_version = 0;
     settings->steam_desktop_tip_seen = false;
@@ -141,7 +141,7 @@ bool settings_load(AppSettings *settings)
     settings->sound_effects = read_bool(root, "sound_effects", settings->sound_effects);
     settings->mic = read_bool(root, "mic", settings->mic);
     settings->discord_seen = read_bool(root, "discord_seen", settings->discord_seen);
-    settings->kanji_labels = read_bool(root, "kanji_labels", settings->kanji_labels);
+    settings->kanji_labels = read_bool(root, "japanese_labels", settings->kanji_labels);
     {
         json_t *panel = json_object_get(root, "lower_panel");
         if (json_is_integer(panel) && json_integer_value(panel) >= 0 && json_integer_value(panel) < LOWER_PANEL_COUNT)
@@ -228,7 +228,7 @@ static json_t *settings_json(const AppSettings *settings)
     json_object_set_new(root, "mic", json_boolean(settings->mic));
     json_object_set_new(root, "discord_seen", json_boolean(settings->discord_seen));
     json_object_set_new(root, "language", json_integer((json_int_t)settings->language));
-    json_object_set_new(root, "kanji_labels", json_boolean(settings->kanji_labels));
+    json_object_set_new(root, "japanese_labels", json_boolean(settings->kanji_labels));
     json_object_set_new(root, "lower_panel", json_integer((json_int_t)settings->lower_panel));
     json_object_set_new(root, "guide_version", json_integer((json_int_t)settings->guide_version));
     json_object_set_new(root, "news_seen", json_string(settings->news_seen));

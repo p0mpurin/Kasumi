@@ -66,6 +66,13 @@ phone and play Game Pass and free-to-play games, with your place in the queue
 and an estimated wait. Xbox streams every game but Fortnite in 720p; the 3DS
 decodes it at half size and shows a steady 30 fps.
 
+**Xbox Remote Play** *(new)*. Stream your own Xbox One or Series console, no
+Game Pass needed: in the Xbox library press Y for your consoles and pick one.
+A console in standby wakes up by itself (turn on **Settings > Devices &
+connections > Remote features** on the Xbox first). Away from home, the
+Xbox's router needs UPnP or UDP port 9002 forwarded. Written by
+[lucahttp](https://github.com/lucahttp).
+
 <table>
   <tr>
     <td align="center" width="33%">
@@ -148,12 +155,13 @@ decodes it at half size and shows a steady 30 fps.
   - a **GeForce NOW** account, from NVIDIA or a GeForce NOW Alliance partner
     (the free tier works, with a queue and one-hour sessions);
   - a **Microsoft account** for Xbox Cloud Gaming (most games need Game Pass
-    Ultimate; free-to-play games like Fortnite don't);
+    Ultimate; free-to-play games like Fortnite don't), or for Remote Play from
+    your own Xbox (no Game Pass needed);
   - a **Windows, Mac or Linux PC running Steam** on the same Wi-Fi, for Steam
     Link (Remote Play on, in Steam's settings).
 - 2.4 GHz Wi-Fi with a good signal (3 bars is best).
 
-**PS Vita (preview):** any PS Vita or PS TV with HENkaku/Ensō. The same
+**PS Vita (early release):** any PS Vita or PS TV with HENkaku/Ensō. The same
 accounts work. The Vita build is new and still being tested: see below.
 
 ## Install
@@ -174,8 +182,9 @@ and installs the latest release in place (it checks automatically, only in
 the menus). Your login, library and settings are kept. Every download is
 checked against the release's SHA256SUMS before anything is installed.
 
-**PS Vita (preview):** install `Kasumi.vpk` from the Releases page with
-VitaShell. Kasumi keeps its files in `ux0:data/kasumi`. The game fills the
+**PS Vita (early release):** install `Kasumi.vpk` from the Releases page with
+VitaShell. It's still being tested: if something doesn't work, send a report
+code from Settings. Kasumi keeps its files in `ux0:data/kasumi`. The game fills the
 screen; open the stream menu to see the controls panel. The rear touchpad's
 corners are L2 / R2 (top) and L3 / R3 (bottom). For now updates are
 downloaded to `ux0:data/kasumi/Kasumi.vpk` for you to install with
@@ -292,8 +301,9 @@ On the PC's desktop, Steam applies its desktop controls, where the left stick is
 a scroll wheel. Start the game from Big Picture, or on the PC set **Steam >
 Settings > Controller > Desktop layout** to Gamepad.
 
-**Can I hide the Japanese under the button names?**
-Yes: **Settings > System > Japanese labels**. The kanji artwork stays.
+**Can I see the Japanese under the button names?**
+Since 1.3 Kasumi starts in English only. Turn the small Japanese lines on in
+**Settings > System > Japanese labels**. The kanji artwork shows either way.
 
 **Kasumi can't find my PC (Steam Link).**
 Some routers, guest networks and PC firewalls block the search. Press **X** on
@@ -539,7 +549,10 @@ Steam Link was written from [ihslib](https://github.com/mariotaku/ihslib)
 [NSteamLink](https://github.com/kxn/nsteamlink) and
 [SteamDatabase/Protobufs](https://github.com/SteamDatabase/Protobufs); Xbox
 Cloud Gaming from UnknownSKL's [Greenlight](https://github.com/unknownskl/greenlight),
-xbox-xcloud-player and xal-node. Details in [THIRD_PARTY.md](THIRD_PARTY.md).
+xbox-xcloud-player and xal-node. Xbox Remote Play was contributed by
+[lucahttp](https://github.com/lucahttp), cross-checked against
+[XStreaming](https://github.com/Geocld/XStreaming) and
+[Better xCloud](https://github.com/redphx/better-xcloud). Details in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 Kasumi's voice is VOICEVOX:春日部つむぎ ([VOICEVOX](https://voicevox.hiroshiba.jp)).
 The Home Menu jingle and sound effects are original, made with
@@ -560,3 +573,12 @@ Kasumi is free software under the [GNU General Public License v3.0](LICENSE):
 you may use, study, share and modify it, and anything you distribute that is
 based on it must stay under the GPL with its source available. Third-party
 components keep their own licences; see [THIRD_PARTY.md](THIRD_PARTY.md).
+
+**Additional permission under GNU GPL version 3 section 7:** if you modify
+this program, or any covered work, by linking or combining it with OpenSSL
+(or a modified version of that library), containing parts covered by the
+terms of the OpenSSL or SSLeay licenses, the licensors of this program grant
+you additional permission to convey the resulting work. Corresponding Source
+for a non-source form of such a combination shall include the source code
+for the parts of OpenSSL used as well as that of the covered work. (The PS
+Vita build links OpenSSL 1.1.1 through libcurl.)

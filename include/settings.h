@@ -80,7 +80,8 @@ typedef struct {
     /* The language the screens use (Lang, i18n.h). */
     unsigned language;
     /* The Japanese line under button names and the small Japanese headings
-     * (ui_set_kanji_labels). Players asked for English only (1.2). */
+     * (ui_set_kanji_labels). Off by default since 1.3; saved as "japanese_labels"
+     * so the old always-saved "kanji_labels": true does not carry over. */
     bool kanji_labels;
     /* Stream volume in steps of 20 %: 0 = mute ... 5 = 100 %. */
     unsigned volume;

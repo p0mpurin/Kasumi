@@ -234,9 +234,10 @@ Camera speed
 Dim lower screen
 Shown
 Hidden
-Fortnite on Xbox
-A second game in a row
-Clearer error messages
+XBOX
+Xbox sign-ins and queues
+Steam Link's PC list
+Resuming an Xbox session
 Kasumi was updated
 CONTINUE
 TRY IT
@@ -311,7 +312,6 @@ HOLD L TO AIM
 HOLD ZL TO AIM
 SMOOTH
 SHARP
-XBOX
 PLAYSTATION
 L  %s     ZL  %s     R  %s     ZR  %s
 SIGN OUT
@@ -817,24 +817,11 @@ Steam Link: start games from Big Picture. On the PC desktop, Steam's desktop con
 WHERE THINGS ARE
 Settings has six parts, from Controls to Account. Each game has its own options too: X on its page.
 Settings > System > Getting started shows this tour again.
-WINTER THEME
-Yuki brings ice to the lower screen and snow over the menus. Until 7 January it snows in every theme.
-Settings > Sound & look > Theme
-TAP TO CLICK
-On Steam Link, press MOUSE twice: the game shows on the lower screen. Tap to click, hold to right-click, C-Stick scrolls.
-On Steam Link, press MOUSE, then MOUSE again: tap the game to click, hold to right-click.
-Made for point-and-click games like Fallout.
-MAGNIFIER
-Part of the picture, bigger, on the lower screen: a minimap, ammo or small text. Drag it to pick the spot.
-Settings > Picture > Lower screen panel
-3D SLIDER
-Two new jobs for the 3D slider: speed up the C-Stick while you play, or dim the lower screen.
-Settings > Controls > 3D slider
-YOUR WAY
-A short tour sets your language, button layout and button names. The Japanese under buttons can be hidden now.
-Settings > System > Japanese labels
+XBOX REMOTE PLAY
+Play your own Xbox: in Xbox, press Y for your consoles and pick one. A console in standby wakes up by itself.
+On your Xbox, turn on Remote features
 FIXED
-Fortnite on Xbox no longer stops at 720p, a second game in a row shows its picture, and errors say what to do.
+Xbox sign-ins and long Xbox Cloud queues ride out short network drops, and Steam Link's PC list shows its labels again.
 Still working on the last request
 Requesting a sign-in code from NVIDIA...
 Requesting a sign-in code from Microsoft...

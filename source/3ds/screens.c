@@ -2390,8 +2390,28 @@ static void draw_news_show(const App *app, const NewsCard *c, UiRect r)
         ui_label(cx - 70, r.y + 76, 11, UI_TEXT_FAINT, UI_ALIGN_CENTER, "Shown");
         ui_label(cx + 70, r.y + 76, 11, UI_TEXT_FAINT, UI_ALIGN_CENTER, "Hidden");
         break;
+    case NEWS_SHOW_REMOTE: {
+        /* Your Xbox, streaming to this console. */
+        const float y = r.y + 46;
+        ui_rect(cx - 112, y - 26, 72, 52, ui_with_alpha(UI_SURFACE, 0xE0));
+        ui_outline(cx - 112, y - 26, 72, 52, 1.0f, UI_LINE_STRONG);
+        ui_icon(UI_IMAGE_ICON_XBOX, cx - 76, y - 4, 28, UI_TEXT);
+        ui_label(cx - 76, y + 14, 10, UI_TEXT_DIM, UI_ALIGN_CENTER, "XBOX");
+        const float t = (float)ui_ticks() / 1000.0f;
+        for (int i = 0; i < 4; ++i) {
+            const float p = fmodf(t * 0.8f + (float)i * 0.25f, 1.0f);
+            ui_circle(cx - 30 + p * 60, y, 2.5f, ui_with_alpha(UI_ACCENT, (u8)(255.0f * (1.0f - p))));
+        }
+        ui_rect(cx + 40, y - 30, 72, 30, ui_with_alpha(UI_SURFACE, 0xE0));
+        ui_outline(cx + 40, y - 30, 72, 30, 1.0f, UI_LINE_STRONG);
+        ui_rect(cx + 46, y + 2, 60, 26, ui_with_alpha(UI_SURFACE, 0xE0));
+        ui_outline(cx + 46, y + 2, 60, 26, 1.0f, UI_LINE_STRONG);
+        ui_label(cx + 76, y - 21, 10, UI_ACCENT, UI_ALIGN_CENTER, "720p");
+        break;
+    }
     case NEWS_SHOW_FIXES: {
-        static const char *const fixes[] = { "Fortnite on Xbox", "A second game in a row", "Clearer error messages" };
+        static const char *const fixes[] = { "Xbox sign-ins and queues", "Steam Link's PC list",
+                                             "Resuming an Xbox session" };
         for (int i = 0; i < 3; ++i) {
             const float y = r.y + 18 + (float)i * 26;
             ui_circle(cx - 108, y + 7, 8, ui_with_alpha(UI_ACCENT, 0x40));

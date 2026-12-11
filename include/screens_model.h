@@ -95,10 +95,10 @@ extern const GuidePage GUIDE[GUIDE_PAGES];
 
 /* What's new: a few cards, once per release, for everyone who updates. Try
  * it sets a theme, opens the setting or starts the tour. */
-#define NEWS_RELEASE "1.2"
+#define NEWS_RELEASE "1.3"
 typedef enum { NEWS_TRY_NONE, NEWS_TRY_SETTING, NEWS_TRY_TOUR, NEWS_TRY_THEME } NewsTry;
 typedef enum { NEWS_SHOW_THEME, NEWS_SHOW_PICTURE, NEWS_SHOW_MAGNIFIER, NEWS_SHOW_SLIDER, NEWS_SHOW_LABELS,
-               NEWS_SHOW_FIXES } NewsShow;
+               NEWS_SHOW_FIXES, NEWS_SHOW_REMOTE } NewsShow;
 typedef struct {
     const char *kanji, *jp, *en, *body, *where;
     NewsTry try_kind;

@@ -485,7 +485,7 @@ void ui_dots(float cx, float cy, unsigned count, unsigned active, u32 on, u32 of
     }
 }
 
-static bool g_kanji_labels = true;
+static bool g_kanji_labels = false;
 
 void ui_set_kanji_labels(bool on) { g_kanji_labels = on; }
 bool ui_show_jp(void) { return g_kanji_labels && ui_has_japanese(); }

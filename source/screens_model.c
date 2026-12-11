@@ -1190,35 +1190,13 @@ const GuidePage GUIDE[GUIDE_PAGES] = {
 };
 
 const NewsCard NEWS[] = {
-    { "雪", "冬", "WINTER THEME",
-      "Yuki brings ice to the lower screen and snow over the menus. Until 7 January it snows in every theme.",
-      "Settings > Sound & look > Theme", NEWS_TRY_THEME, -1, NEWS_SHOW_THEME },
-    { "絵", "画面でクリック", "TAP TO CLICK",
-#if PLAT_HAS_WIDE_MODE
-      "On Steam Link, press MOUSE twice: the game shows on the lower screen. Tap to click, hold to right-click, "
-      "C-Stick scrolls.",
-#else
-      "On Steam Link, press MOUSE, then MOUSE again: tap the game to click, hold to right-click.",
-#endif
-      "Made for point-and-click games like Fallout.", NEWS_TRY_NONE, -1, NEWS_SHOW_PICTURE },
-#if PLAT_HAS_WIDE_MODE
-    { "拡", "拡大鏡", "MAGNIFIER",
-      "Part of the picture, bigger, on the lower screen: a minimap, ammo or small text. Drag it to pick the "
-      "spot.",
-      "Settings > Picture > Lower screen panel", NEWS_TRY_SETTING, SETTING_LOWER_PANEL, NEWS_SHOW_MAGNIFIER },
-#endif
-#if PLAT_HAS_3D_SLIDER
-    { "立", "3Dボリューム", "3D SLIDER",
-      "Two new jobs for the 3D slider: speed up the C-Stick while you play, or dim the lower screen.",
-      "Settings > Controls > 3D slider", NEWS_TRY_SETTING, SETTING_SLIDER, NEWS_SHOW_SLIDER },
-#endif
-    { "字", "あなた好みに", "YOUR WAY",
-      "A short tour sets your language, button layout and button names. The Japanese under buttons can be "
-      "hidden now.",
-      "Settings > System > Japanese labels", NEWS_TRY_TOUR, -1, NEWS_SHOW_LABELS },
+    { "家", "リモートプレイ", "XBOX REMOTE PLAY",
+      "Play your own Xbox: in Xbox, press Y for your consoles and pick one. A console in standby wakes up by "
+      "itself.",
+      "On your Xbox, turn on Remote features", NEWS_TRY_NONE, -1, NEWS_SHOW_REMOTE },
     { "直", "修正", "FIXED",
-      "Fortnite on Xbox no longer stops at 720p, a second game in a row shows its picture, and errors say what "
-      "to do.",
+      "Xbox sign-ins and long Xbox Cloud queues ride out short network drops, and Steam Link's PC list shows its "
+      "labels again.",
       NULL, NEWS_TRY_NONE, -1, NEWS_SHOW_FIXES },
 };
 const int NEWS_COUNT = (int)(sizeof(NEWS) / sizeof(NEWS[0]));
