@@ -1126,6 +1126,9 @@ static PeerConnection *create_xcloud_peer(const char *stun_url, const char **loc
     PeerConnection *pc = peer_connection_create(&config);
     if (!pc) return NULL;
     peer_connection_set_max_video_hold_ms(pc, stream_profile_weak() ? 900 : 700);
+    /* Remote Play away from home needs the console's checks answered at once
+     * (PR #22); Xbox Cloud keeps the 1.2.0 behaviour. */
+    if (xcloud_is_home_session()) peer_connection_set_triggered_checks(pc, 1);
     peer_connection_oniceconnectionstatechange(pc, on_state);
     peer_connection_ondatachannel(pc, on_data, on_data_open, on_data_close);
     const char *local = peer_connection_create_offer_dtls_client(pc);
@@ -1231,8 +1234,10 @@ void *webrtc_transport_xcloud_offer(char **offer_out, const char *stun_url)
         }
         p += length;
     }
-    /* Emit gathered candidates inside the BUNDLE-tag section (mid:0) per RFC 8843;
-     * Xbox ignores candidates appended to later bundled sections such as mid:2. */
+    /* Remote Play: the gathered candidates go inside the BUNDLE-tag section
+     * (mid:0, RFC 8843); the console ignored them at the end (PR #22). Xbox
+     * Cloud keeps them at the end, as in 1.2.0. */
+    const bool home = xcloud_is_home_session();
     int n = snprintf(out, SDP_LIMIT,
         "v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\n"
         "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\n"
@@ -1243,7 +1248,9 @@ void *webrtc_transport_xcloud_offer(char **offer_out, const char *stun_url)
         "a=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\n"
         "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\n"
         "a=max-message-size:262144\r\n",
-        (unsigned long)(plat_ticks() & 0x7fffffff), ice, local_cands, video_ice, fmtp, ice);
+        (unsigned long)(plat_ticks() & 0x7fffffff), ice, home ? local_cands : "", video_ice, fmtp, ice);
+    if (!home && n > 0 && n < SDP_LIMIT)
+        n += snprintf(out + n, SDP_LIMIT - n, "%s", local_cands);
     if (cap) diagnostic_log("WEBRTC", "xcloud offer bandwidth cap=%u kbps", cap);
     if (n <= 0 || n >= SDP_LIMIT) {
         free(out);

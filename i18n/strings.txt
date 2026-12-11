@@ -1236,17 +1236,16 @@ Xbox stream setup failed: %.100s
 Xbox stream setup: HTTP %ld
 Xbox stream setup timed out
 Setting up the Xbox stream...
+ipV4Port
 Couldn't prepare the stream (WebRTC)
 Couldn't send the stream offer
 The Xbox refused the stream offer (HTTP %ld)
 The Xbox sent no stream answer
+a=candidate:%*s %*u %*s %*u %63s %u
 Couldn't send the network candidates
-candidate:%*s %*u %*s %*u %63s %u
-a=candidate:10 1 UDP 1 %s 9002 typ host 
-a=candidate:11 1 UDP 1 %s %u typ host 
-a=candidate:12 1 UDP 1 %s %u typ host 
-ipV4Port
-a=candidate:20 1 UDP 1 %s %lld typ host 
+candidate:%*s %*u %*s %u %63s %u
+a=candidate:%u 1 UDP %u %.31s %u typ %s
+candidate:%*s %*u %*s %*u %63s
 The Xbox sent no usable address
 Connecting to the Xbox...
 Kasumi (New 3DS)
@@ -1377,7 +1376,7 @@ c=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:%s\r\na=ice-pwd:%s\r\
 c=IN IP4 0.0.0.0\r\nb=AS:%u\r\nb=TIAS:%u\r\n%s
 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e020
 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
-v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\nm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
+v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\n%sm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
 Could not create/send WebRTC answer
 a=general.serverBundlePort:
 libpeer/SRTP initialization failed

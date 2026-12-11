@@ -1150,105 +1150,104 @@ gfn_client.c:2878	PC forgotten; now using %.60s
 gfn_client.c:2897	Signed out; saved login removed
 xcloud.c:25	xboxlive.signin%20openid%20profile%20offline_access
 xcloud.c:29	Chrome/130.0.0.0 Safari/537.36
-xcloud.c:239	Can't reach Microsoft's sign-in (%.80s)
-xcloud.c:274	client_id=%s&grant_type=refresh_token&scope=%s&refresh_token=%s
-xcloud.c:284	Your Microsoft sign-in has expired. Press X to sign in again.
-xcloud.c:297	RpsTicket
-xcloud.c:308	TokenType
-xcloud.c:317	Can't reach Xbox Live (%.80s)
-xcloud.c:325	Xbox Live refused the sign-in (HTTP %ld)
-xcloud.c:335	RelyingParty
-xcloud.c:365	This Microsoft account has no Xbox profile yet. Sign in once on xbox.com to make one, then try again.
-xcloud.c:368	A child account needs a parent to allow cloud gaming first.
-xcloud.c:403	Cache-Control: no-store, must-revalidate, no-cache
-xcloud.c:410	Can't reach Xbox Cloud Gaming (%.80s)
-xcloud.c:514	Xbox Cloud Gaming isn't available for this account or country.
-xcloud.c:529	Contacting Microsoft sign-in...
-xcloud.c:532	client_id=
-xcloud.c:535	Your 3DS thinks it is %s, so the secure sign-in fails. Set the date and time in System Settings, then try again.
-xcloud.c:538	Couldn't reach Microsoft's sign-in (%.60s). Check Wi-Fi.
-xcloud.c:544	Microsoft sign-in: HTTP %ld
-xcloud.c:563	Microsoft sign-in response incomplete
-xcloud.c:568	Signing in to Xbox: open the link on a phone or PC and enter the code
-xcloud.c:579	Sign-in code expired; press X to get a new one
-xcloud.c:592	grant_type=urn%%3Aietf%%3Aparams%%3Aoauth%%3Agrant-type%%3Adevice_code&client_id=%s&device_code=%s
-xcloud.c:601	Waiting for the Microsoft sign-in...
-xcloud.c:608	The sign-in was declined. Press X to try again.
-xcloud.c:608	Microsoft sign-in failed (%.40s)
-xcloud.c:620	Signed in to Xbox; %s
-xcloud.c:646	Xbox sign-in required.
-xcloud.c:652	Xbox request URL too long.
-xcloud.c:679	x-gssv-client: XboxComBrowser
-xcloud.c:684	Xbox unreachable (%.80s)
-xcloud.c:724	calling-app-name: Xbox Cloud Gaming Web
-xcloud.c:724	calling-app-version: 26.1.97
-xcloud.c:737	&hydration=RemoteLowJade0
-xcloud.c:790	Xbox: %s
-xcloud.c:810	/v6/servers/home?mr=50
-xcloud.c:834	Xbox Remote Play list: HTTP %ld
-xcloud.c:856	Authorization: XBL3.0 x=%s;%s
-xcloud.c:858	x-xbl-contract-version: 4
-xcloud.c:858	skillplatform: RemoteManagement
-xcloud.c:874	Xbox console list: HTTP %ld
-xcloud.c:922	Power
-xcloud.c:922	WakeUp
-xcloud.c:939	Couldn't reach Xbox console (%.80s)
-xcloud.c:946	Wake-up sent to your Xbox; wait a few seconds.
-xcloud.c:949	Couldn't wake Xbox (HTTP %ld)
-xcloud.c:958	Loading your Xbox consoles and games...
-xcloud.c:972	/v2/titles?mr=500%s%s
-xcloud.c:984	Xbox game list: HTTP %ld
-xcloud.c:1028	No streamable Xbox consoles found (enable Remote Play on your console).
-xcloud.c:1036	Library: %lu Xbox console(s) (Y for consoles)
-xcloud.c:1039	Library: %lu console(s) + %lu cloud games (Y for consoles)
-xcloud.c:1042	Library: %lu Xbox cloud games (Y for consoles)
-xcloud.c:1065	%lu games match \"%.40s\"
-xcloud.c:1079	no (Fortnite)
-xcloud.c:1089	Xbox Remote Play isn't available for this account.
-xcloud.c:1095	Xbox Cloud Gaming isn't available for this account.
-xcloud.c:1104	V3;WebrtcTransport.dll
-xcloud.c:1106	en-US
-xcloud.c:1114	POST
-xcloud.c:1127	Xbox couldn't start %.40s (HTTP %ld%s%.60s)
-xcloud.c:1155	Waking up %.40s (about 30 s)...
-xcloud.c:1174	client_id=%s&grant_type=refresh_token&refresh_token=%s
-xcloud.c:1248	Your Xbox console ended the session.
-xcloud.c:1249	Xbox Cloud Gaming ended the session.
-xcloud.c:1272	The Xbox session is gone. Try again.
-xcloud.c:1276	Your Xbox didn't wake up in time. Check that it's plugged in and Remote Play is on.
-xcloud.c:1277	The Xbox didn't finish starting. Try again in a moment.
-xcloud.c:1280	The Xbox stopped answering. Try again.
-xcloud.c:1286	Waking up your Xbox...
-xcloud.c:1291	Waiting for a free Xbox (about %u min)...
-xcloud.c:1294	Waiting for a free Xbox...
-xcloud.c:1300	Starting the Xbox...
-xcloud.c:1304	Connecting your account to the Xbox...
-xcloud.c:1306	The Xbox didn't accept the sign-in. Try again.
-xcloud.c:1312	Xbox ready; connecting the stream...
-xcloud.c:1321	Microsoft couldn't start the game (error 0x%08lX). Try again soon, or test xbox.com/play with the same account.
-xcloud.c:1326	Xbox Remote Play couldn't connect%s%.110s
-xcloud.c:1327	Xbox Cloud Gaming couldn't start the game%s%.110s
-xcloud.c:1332	The Xbox session didn't start. Try again.
-xcloud.c:1369	The Xbox session ended. Start the stream again.
-xcloud.c:1392	Xbox session ended
-xcloud.c:1416	no answer
-xcloud.c:1417	Xbox stream setup failed: %.100s
-xcloud.c:1425	Xbox stream setup: HTTP %ld
-xcloud.c:1430	Xbox stream setup timed out
-xcloud.c:1483	Setting up the Xbox stream...
-xcloud.c:1496	Couldn't prepare the stream (WebRTC)
-xcloud.c:1515	Couldn't send the stream offer
-xcloud.c:1522	The Xbox refused the stream offer (HTTP %ld)
-xcloud.c:1532	The Xbox sent no stream answer
-xcloud.c:1560	Couldn't send the network candidates
-xcloud.c:1574	candidate:%*s %*u %*s %*u %63s %u
-xcloud.c:1580	a=candidate:10 1 UDP 1 %s 9002 typ host 
-xcloud.c:1583	a=candidate:11 1 UDP 1 %s %u typ host 
-xcloud.c:1587	a=candidate:12 1 UDP 1 %s %u typ host 
-xcloud.c:1608	ipV4Port
-xcloud.c:1613	a=candidate:20 1 UDP 1 %s %lld typ host 
-xcloud.c:1623	The Xbox sent no usable address
-xcloud.c:1626	Connecting to the Xbox...
+xcloud.c:270	Can't reach Microsoft's sign-in (%.80s)
+xcloud.c:305	client_id=%s&grant_type=refresh_token&scope=%s&refresh_token=%s
+xcloud.c:315	Your Microsoft sign-in has expired. Press X to sign in again.
+xcloud.c:328	RpsTicket
+xcloud.c:339	TokenType
+xcloud.c:348	Can't reach Xbox Live (%.80s)
+xcloud.c:356	Xbox Live refused the sign-in (HTTP %ld)
+xcloud.c:366	RelyingParty
+xcloud.c:396	This Microsoft account has no Xbox profile yet. Sign in once on xbox.com to make one, then try again.
+xcloud.c:399	A child account needs a parent to allow cloud gaming first.
+xcloud.c:434	Cache-Control: no-store, must-revalidate, no-cache
+xcloud.c:441	Can't reach Xbox Cloud Gaming (%.80s)
+xcloud.c:553	Xbox Cloud Gaming isn't available for this account or country.
+xcloud.c:568	Contacting Microsoft sign-in...
+xcloud.c:571	client_id=
+xcloud.c:574	Your 3DS thinks it is %s, so the secure sign-in fails. Set the date and time in System Settings, then try again.
+xcloud.c:577	Couldn't reach Microsoft's sign-in (%.60s). Check Wi-Fi.
+xcloud.c:583	Microsoft sign-in: HTTP %ld
+xcloud.c:602	Microsoft sign-in response incomplete
+xcloud.c:607	Signing in to Xbox: open the link on a phone or PC and enter the code
+xcloud.c:618	Sign-in code expired; press X to get a new one
+xcloud.c:631	grant_type=urn%%3Aietf%%3Aparams%%3Aoauth%%3Agrant-type%%3Adevice_code&client_id=%s&device_code=%s
+xcloud.c:640	Waiting for the Microsoft sign-in...
+xcloud.c:647	The sign-in was declined. Press X to try again.
+xcloud.c:647	Microsoft sign-in failed (%.40s)
+xcloud.c:659	Signed in to Xbox; %s
+xcloud.c:685	Xbox sign-in required.
+xcloud.c:691	Xbox request URL too long.
+xcloud.c:718	x-gssv-client: XboxComBrowser
+xcloud.c:723	Xbox unreachable (%.80s)
+xcloud.c:763	calling-app-name: Xbox Cloud Gaming Web
+xcloud.c:763	calling-app-version: 26.1.97
+xcloud.c:776	&hydration=RemoteLowJade0
+xcloud.c:829	Xbox: %s
+xcloud.c:865	/v6/servers/home?mr=50
+xcloud.c:897	Xbox Remote Play list: HTTP %ld
+xcloud.c:919	Authorization: XBL3.0 x=%s;%s
+xcloud.c:921	x-xbl-contract-version: 4
+xcloud.c:921	skillplatform: RemoteManagement
+xcloud.c:937	Xbox console list: HTTP %ld
+xcloud.c:985	Power
+xcloud.c:985	WakeUp
+xcloud.c:1002	Couldn't reach Xbox console (%.80s)
+xcloud.c:1009	Wake-up sent to your Xbox; wait a few seconds.
+xcloud.c:1012	Couldn't wake Xbox (HTTP %ld)
+xcloud.c:1021	Loading your Xbox consoles and games...
+xcloud.c:1035	/v2/titles?mr=500%s%s
+xcloud.c:1047	Xbox game list: HTTP %ld
+xcloud.c:1091	No streamable Xbox consoles found (enable Remote Play on your console).
+xcloud.c:1099	Library: %lu Xbox console(s) (Y for consoles)
+xcloud.c:1102	Library: %lu console(s) + %lu cloud games (Y for consoles)
+xcloud.c:1105	Library: %lu Xbox cloud games (Y for consoles)
+xcloud.c:1128	%lu games match \"%.40s\"
+xcloud.c:1142	no (Fortnite)
+xcloud.c:1152	Xbox Remote Play isn't available for this account.
+xcloud.c:1158	Xbox Cloud Gaming isn't available for this account.
+xcloud.c:1167	V3;WebrtcTransport.dll
+xcloud.c:1169	en-US
+xcloud.c:1177	POST
+xcloud.c:1190	Xbox couldn't start %.40s (HTTP %ld%s%.60s)
+xcloud.c:1219	Waking up %.40s (about 30 s)...
+xcloud.c:1238	client_id=%s&grant_type=refresh_token&refresh_token=%s
+xcloud.c:1315	Your Xbox console ended the session.
+xcloud.c:1316	Xbox Cloud Gaming ended the session.
+xcloud.c:1341	The Xbox session is gone. Try again.
+xcloud.c:1345	Your Xbox didn't wake up in time. Check that it's plugged in and Remote Play is on.
+xcloud.c:1346	The Xbox didn't finish starting. Try again in a moment.
+xcloud.c:1350	The Xbox stopped answering. Try again.
+xcloud.c:1356	Waking up your Xbox...
+xcloud.c:1361	Waiting for a free Xbox (about %u min)...
+xcloud.c:1364	Waiting for a free Xbox...
+xcloud.c:1370	Starting the Xbox...
+xcloud.c:1374	Connecting your account to the Xbox...
+xcloud.c:1376	The Xbox didn't accept the sign-in. Try again.
+xcloud.c:1382	Xbox ready; connecting the stream...
+xcloud.c:1391	Microsoft couldn't start the game (error 0x%08lX). Try again soon, or test xbox.com/play with the same account.
+xcloud.c:1396	Xbox Remote Play couldn't connect%s%.110s
+xcloud.c:1397	Xbox Cloud Gaming couldn't start the game%s%.110s
+xcloud.c:1402	The Xbox session didn't start. Try again.
+xcloud.c:1440	The Xbox session ended. Start the stream again.
+xcloud.c:1467	Xbox session ended
+xcloud.c:1491	no answer
+xcloud.c:1492	Xbox stream setup failed: %.100s
+xcloud.c:1500	Xbox stream setup: HTTP %ld
+xcloud.c:1505	Xbox stream setup timed out
+xcloud.c:1596	Setting up the Xbox stream...
+xcloud.c:1632	ipV4Port
+xcloud.c:1650	Couldn't prepare the stream (WebRTC)
+xcloud.c:1669	Couldn't send the stream offer
+xcloud.c:1676	The Xbox refused the stream offer (HTTP %ld)
+xcloud.c:1686	The Xbox sent no stream answer
+xcloud.c:1703	a=candidate:%*s %*u %*s %*u %63s %u
+xcloud.c:1729	Couldn't send the network candidates
+xcloud.c:1743	candidate:%*s %*u %*s %u %63s %u
+xcloud.c:1797	a=candidate:%u 1 UDP %u %.31s %u typ %s
+xcloud.c:1812	candidate:%*s %*u %*s %*u %63s
+xcloud.c:1819	The Xbox sent no usable address
+xcloud.c:1822	Connecting to the Xbox...
 steam_link.c:263	Kasumi (New 3DS)
 steam_link.c:400	Found %.40s at %s
 steam_link.c:415	This 3DS isn't connected to Wi-Fi. Connect it, then try again.
@@ -1373,18 +1372,18 @@ webrtc_transport.c:919	a=candidate:9911 1 UDP 16777215 %s %d typ host
 webrtc_transport.c:943	Connecting to the Xbox
 webrtc_transport.c:953	Video %ux%u from the PC
 webrtc_transport.c:1003	Couldn't open the stream to the PC
-webrtc_transport.c:1149	c=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:%s\r\na=ice-pwd:%s\r\na=ice-options:trickle\r\na=fingerprint:sha-256 %s\r\na=setup:actpass\r\n
-webrtc_transport.c:1168	c=IN IP4 0.0.0.0\r\nb=AS:%u\r\nb=TIAS:%u\r\n%s
-webrtc_transport.c:1171	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e020
-webrtc_transport.c:1172	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
-webrtc_transport.c:1179	v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\nm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
-webrtc_transport.c:1216	Could not create/send WebRTC answer
-webrtc_transport.c:1224	a=general.serverBundlePort:
-webrtc_transport.c:1232	libpeer/SRTP initialization failed
-webrtc_transport.c:1271	Answer send failed: %.130s
-webrtc_transport.c:1285	Answer sent; ICE local %u/%u
-webrtc_transport.c:1317	candidate:%63s %u %15s %u %127s %u typ %31s
-webrtc_transport.c:1447	Input ready protocol v2 fallback
+webrtc_transport.c:1194	c=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:%s\r\na=ice-pwd:%s\r\na=ice-options:trickle\r\na=fingerprint:sha-256 %s\r\na=setup:actpass\r\n
+webrtc_transport.c:1213	c=IN IP4 0.0.0.0\r\nb=AS:%u\r\nb=TIAS:%u\r\n%s
+webrtc_transport.c:1216	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e020
+webrtc_transport.c:1217	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
+webrtc_transport.c:1242	v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\n%sm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
+webrtc_transport.c:1274	Could not create/send WebRTC answer
+webrtc_transport.c:1282	a=general.serverBundlePort:
+webrtc_transport.c:1290	libpeer/SRTP initialization failed
+webrtc_transport.c:1329	Answer send failed: %.130s
+webrtc_transport.c:1343	Answer sent; ICE local %u/%u
+webrtc_transport.c:1375	candidate:%63s %u %15s %u %127s %u typ %31s
+webrtc_transport.c:1505	Input ready protocol v2 fallback
 nvst_signal.c:205	NVIDIA removed signaling peer
 nvst_signal.c:205	NVIDIA signaling error (not transport)
 nvst_signal.c:214	NVIDIA sent BYE; offer=%lu bytes

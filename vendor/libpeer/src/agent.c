@@ -407,7 +407,7 @@ static void agent_promote_pair_to_front(Agent* agent, int idx) {
 }
 
 static void agent_handle_triggered_check(Agent* agent, Address* addr) {
-  if (!agent || agent->selected_pair || !addr || agent->local_candidates_count <= 0 ||
+  if (!agent || !agent->triggered_checks || agent->selected_pair || !addr || agent->local_candidates_count <= 0 ||
       !agent->remote_ufrag[0] || !agent->remote_upwd[0]) {
     return;
   }

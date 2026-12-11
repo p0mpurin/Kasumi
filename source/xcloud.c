@@ -35,6 +35,8 @@
 #define XC_TITLE_PAGES 12
 #define XC_CATALOG_BATCH 40
 
+#define XC_HOME_REGIONS 8
+
 static struct {
     bool loaded;
     bool has_cloud;     /* true when xCloud (xgpuweb / xgpuwebf2p) is active */
@@ -43,6 +45,10 @@ static struct {
     char offering[16];  /* xgpuweb (Game Pass) or xgpuwebf2p (free to play) */
     char home_base[128]; /* xHome region session service, no trailing slash */
     char home_region[32];
+    /* Every Remote Play region offered at sign-in, default first. */
+    unsigned home_region_count;
+    char home_region_bases[XC_HOME_REGIONS][128];
+    char home_region_names[XC_HOME_REGIONS][32];
     char home_token[8192];
     int64_t home_token_expires_at;
     char web_xsts[4096];
@@ -57,6 +63,10 @@ static struct {
      * when its console started (Provisioning/waking) for the start-up limit. */
     char last_state[32];
     u64 started_at, provisioning_at;
+    /* The last poll that named a state, and when the state last changed: a
+     * missing or unknown state gives up only after XC_UNKNOWN_LIMIT_MS of it,
+     * not 3 minutes after the start (a long Cloud queue would end on a blip). */
+    u64 state_ok_at, state_changed_at;
     /* The service's wait estimate while queued (0: none). */
     unsigned wait_seconds;
 } g;
@@ -132,6 +142,20 @@ static void apply_login_json(json_t *root)
     copy_string(g.home_region, sizeof(g.home_region), root, "home_region");
     copy_string(g.home_token, sizeof(g.home_token), root, "home_token");
     g.home_token_expires_at = integer(root, "home_expires_at");
+    g.home_region_count = 0;
+    size_t ri;
+    json_t *rv;
+    json_array_foreach(json_object_get(root, "home_regions"), ri, rv) {
+        const char *rb = json_string_value(json_object_get(rv, "base"));
+        const char *rn = json_string_value(json_object_get(rv, "name"));
+        if (!rb || !rn || g.home_region_count >= XC_HOME_REGIONS || !xcloud_valid_gs_base(rb) ||
+            strlen(rb) >= sizeof(g.home_region_bases[0]) || strlen(rn) >= sizeof(g.home_region_names[0]))
+            continue;
+        snprintf(g.home_region_bases[g.home_region_count], sizeof(g.home_region_bases[0]), "%s", rb);
+        snprintf(g.home_region_names[g.home_region_count], sizeof(g.home_region_names[0]), "%s", rn);
+        strip_trailing_slashes(g.home_region_bases[g.home_region_count]);
+        ++g.home_region_count;
+    }
     if (!xcloud_valid_gs_base(g.base)) g.base[0] = '\0';
     if (!xcloud_valid_gs_base(g.home_base)) g.home_base[0] = '\0';
     strip_trailing_slashes(g.base);
@@ -160,6 +184,13 @@ static bool login_save(const GfnClient *c)
                              "refresh_token", c->refresh_token,
                              "msa_token", c->id_token, "msa_expires_at", (json_int_t)c->client_token_expires_at,
                              "stream_token", cloud_tok, "stream_expires_at", (json_int_t)cloud_exp);
+    if (root) {
+        json_t *regions = json_array();
+        for (unsigned k = 0; k < g.home_region_count; ++k)
+            json_array_append_new(regions, json_pack("{s:s,s:s}", "name", g.home_region_names[k], "base",
+                                                     g.home_region_bases[k]));
+        json_object_set_new(root, "home_regions", regions);
+    }
     if (!root) return false;
     plat_lock(&g_login_lock);
     bool ok = json_dump_file(root, XC_LOGIN_TMP, JSON_COMPACT) == 0;
@@ -390,7 +421,7 @@ static bool ensure_web_xsts(GfnClient *c)
 
 static bool login_offering(GfnClient *c, const char *xsts, const char *offering, char *token_out, size_t token_size,
                            int64_t *expires_out, char *base_out, size_t base_size, char *region_out,
-                           size_t region_size)
+                           size_t region_size, bool keep_all)
 {
     json_t *request = json_pack("{s:s,s:s}", "token", xsts, "offeringId", offering);
     char *text = request ? json_dumps(request, JSON_COMPACT) : NULL;
@@ -422,6 +453,7 @@ static bool login_offering(GfnClient *c, const char *xsts, const char *offering,
         json_t *region;
         char first[128] = "", first_name[32] = "";
         bool kept = false;
+        if (keep_all) g.home_region_count = 0;
         json_array_foreach(regions, index, region) {
             const char *uri = json_string_value(json_object_get(region, "baseUri"));
             const char *name = json_string_value(json_object_get(region, "name"));
@@ -429,6 +461,13 @@ static bool login_offering(GfnClient *c, const char *xsts, const char *offering,
             if (!xcloud_valid_gs_base(uri) || strlen(uri) >= base_size) {
                 diagnostic_log("XCLOUD", "ignored %s baseUri: %.80s", offering, uri);
                 continue;
+            }
+            if (keep_all && g.home_region_count < XC_HOME_REGIONS &&
+                strlen(uri) < sizeof(g.home_region_bases[0]) && strlen(name) < sizeof(g.home_region_names[0])) {
+                const unsigned k = g.home_region_count++;
+                snprintf(g.home_region_bases[k], sizeof(g.home_region_bases[0]), "%s", uri);
+                snprintf(g.home_region_names[k], sizeof(g.home_region_names[0]), "%s", name);
+                strip_trailing_slashes(g.home_region_bases[k]);
             }
             if (!first[0] || json_is_true(json_object_get(region, "isDefault"))) {
                 snprintf(first, sizeof(first), "%s", uri);
@@ -478,7 +517,7 @@ static bool streaming_token(GfnClient *c)
     const bool had_cloud = g.has_cloud && g.base[0] && c->access_token[0] && now + 60 < c->token_expires_at;
     const bool home_ok = login_offering(c, xsts, "xhome", g.home_token, sizeof(g.home_token),
                                         &g.home_token_expires_at, g.home_base, sizeof(g.home_base),
-                                        g.home_region, sizeof(g.home_region)) || had_home;
+                                        g.home_region, sizeof(g.home_region), true) || had_home;
     g.home_checked = true;
     if (!home_ok) {
         g.home_token[0] = g.home_base[0] = g.home_region[0] = '\0';
@@ -489,7 +528,7 @@ static bool streaming_token(GfnClient *c)
     bool cloud_ok = false;
     for (size_t i = 0; i < ARRAY_SIZE(offerings); ++i) {
         if (login_offering(c, xsts, offerings[i], c->access_token, sizeof(c->access_token), &c->token_expires_at,
-                           g.base, sizeof(g.base), g.region, sizeof(g.region))) {
+                           g.base, sizeof(g.base), g.region, sizeof(g.region), false)) {
             snprintf(g.offering, sizeof(g.offering), "%s", offerings[i]);
             cloud_ok = true;
             break;
@@ -803,13 +842,30 @@ static size_t fetch_home_consoles(GfnClient *c, bool *had_error)
     size_t added = 0;
     bool primary_ok = false;
 
-    /* Primary: native xHome GSSV endpoint using the xHome gsToken directly. */
-    if (g.home_base[0] && g.home_token[0]) {
+    /* Primary: native xHome GSSV endpoint using the xHome gsToken directly.
+     * The chosen region first, then every other one offered: consoles can be
+     * listed only in another region (Better xCloud tries them all too). */
+    char bases[XC_HOME_REGIONS + 1][128];
+    char names[XC_HOME_REGIONS + 1][32];
+    unsigned base_count = 0;
+    if (g.home_base[0]) {
+        snprintf(bases[0], sizeof(bases[0]), "%s", g.home_base);
+        snprintf(names[0], sizeof(names[0]), "%s", g.home_region);
+        base_count = 1;
+    }
+    for (unsigned k = 0; k < g.home_region_count && base_count < ARRAY_SIZE(bases); ++k) {
+        if (!strcmp(g.home_region_bases[k], g.home_base)) continue;
+        snprintf(bases[base_count], sizeof(bases[0]), "%s", g.home_region_bases[k]);
+        snprintf(names[base_count], sizeof(names[0]), "%s", g.home_region_names[k]);
+        ++base_count;
+    }
+    for (unsigned b = 0; b < base_count && console_total == 0 && g.home_token[0]; ++b) {
         HttpResponse r;
         char err[160] = "";
-        if (gs_request_raw(g.home_base, g.home_token, "GET", "/v6/servers/home?mr=50", NULL, &r, err, sizeof(err))) {
+        if (gs_request_raw(bases[b], g.home_token, "GET", "/v6/servers/home?mr=50", NULL, &r, err, sizeof(err))) {
             json_t *root = r.status == 200 ? response_json(&r) : NULL;
-            diagnostic_log("XHOME", "v6/servers/home http=%ld bytes=%lu", r.status, (unsigned long)r.size);
+            diagnostic_log("XHOME", "v6/servers/home %s http=%ld bytes=%lu", names[b][0] ? names[b] : "-", r.status,
+                           (unsigned long)r.size);
             if (r.status == 200 && root) {
                 primary_ok = true;
                 json_t *results = json_object_get(root, "results");
@@ -826,6 +882,13 @@ static size_t fetch_home_consoles(GfnClient *c, bool *had_error)
                     const bool out_of_home = json_is_true(json_object_get(item, "outOfHomeWarning"));
                     added += append_console_entry(c, list, &console_total, id, name, type, power,
                                                   streaming, true, wireless, out_of_home);
+                }
+                /* Consoles found in another region: sessions start there. */
+                if (console_total > 0 && b > 0) {
+                    diagnostic_log("XHOME", "consoles found in region %s; using it", names[b]);
+                    snprintf(g.home_base, sizeof(g.home_base), "%.127s", bases[b]);
+                    snprintf(g.home_region, sizeof(g.home_region), "%.31s", names[b]);
+                    login_save(c);
                 }
             } else {
                 char why[120];
@@ -1148,6 +1211,7 @@ bool xcloud_start_session(GfnClient *c, const GfnGame *game)
     g.keepalive_failures = 0;
     g.last_state[0] = '\0';
     g.started_at = plat_time_ms();
+    g.state_ok_at = g.state_changed_at = g.started_at;
     g.provisioning_at = 0;
     g.wait_seconds = 0;
     XboxConsole info;
@@ -1242,7 +1306,10 @@ void xcloud_session_tick(GfnClient *c)
         if (!gs_request(c, "POST", path, "", &r)) return;
         const long status = r.status;
         http_response_free(&r);
-        if (status == 404 || status == 410 || status == 401 || status == 403 || status >= 500) {
+        const bool gone = status == 404 || status == 410 ||
+                          (g.home_session && (status == 401 || status == 403));
+        if (status >= 500) diagnostic_log("XCLOUD", "keepalive http=%ld (ignored)", status);
+        if (gone) {
             diagnostic_log("XCLOUD", "keepalive http=%ld", status);
             if (++g.keepalive_failures >= 2)
                 session_failed(c, g.home_session ? "Your Xbox console ended the session."
@@ -1262,10 +1329,12 @@ void xcloud_session_tick(GfnClient *c)
     json_t *root = response_json(&r);
     const char *state = json_string_value(json_object_get(root, "state"));
     bool changed = false;
+    if (state) g.state_ok_at = now;
     if (state && strcmp(g.last_state, state)) {
         diagnostic_log("XCLOUD", "session state %s after %llus", state,
                        (unsigned long long)((now - g.started_at) / 1000));
         snprintf(g.last_state, sizeof(g.last_state), "%s", state);
+        g.state_changed_at = now;
         changed = true;
     }
     if (r.status == 404 || r.status == 401 || r.status == 403) {
@@ -1276,7 +1345,8 @@ void xcloud_session_tick(GfnClient *c)
                        ? "Your Xbox didn't wake up in time. Check that it's plugged in and Remote Play is on."
                        : "The Xbox didn't finish starting. Try again in a moment.", "slow-start");
     } else if (!state) {
-        if (g.started_at && now - g.started_at > XC_UNKNOWN_LIMIT_MS)
+        const u64 since = g.state_ok_at ? g.state_ok_at : g.started_at;
+        if (since && now - since > XC_UNKNOWN_LIMIT_MS)
             session_failed(c, "The Xbox stopped answering. Try again.", "timeout");
     } else if (!strcmp(state, "WaitingForResources")) {
         if (g.home_session) {
@@ -1328,7 +1398,7 @@ void xcloud_session_tick(GfnClient *c)
                      why[0] ? ": " : ".", why);
         }
         session_failed(c, text, "failed");
-    } else if (g.started_at && now - g.started_at > XC_UNKNOWN_LIMIT_MS) {
+    } else if (g.state_changed_at && now - g.state_changed_at > XC_UNKNOWN_LIMIT_MS) {
         session_failed(c, "The Xbox session didn't start. Try again.", "state-timeout");
     }
     json_decref(root);
@@ -1361,6 +1431,7 @@ bool xcloud_recover_session(GfnClient *c)
             const u64 now = plat_time_ms();
             c->session_state = GFN_SESSION_SETUP;
             g.started_at = now;
+            g.state_ok_at = g.state_changed_at = now;
             g.provisioning_at = now;
             g.connect_sent = false;
         }
@@ -1375,6 +1446,7 @@ bool xcloud_stop_session(GfnClient *c)
     g_decode_720p = false;
     if (!c->session_id[0]) {
         c->session_state = GFN_SESSION_IDLE;
+        g.home_session = g_home_session = false;
         return true;
     }
     char path[200];
@@ -1386,6 +1458,9 @@ bool xcloud_stop_session(GfnClient *c)
         diagnostic_log("XCLOUD", "stop session http=%ld", r.status);
         http_response_free(&r);
     }
+    /* The DELETE above went to the session's own service (session_base);
+     * only now is it no longer a Remote Play session. */
+    g.home_session = g_home_session = false;
     /* Always clear local session state so a stale 401/500 never blocks a restart. */
     memset(c->session_id, 0, sizeof(c->session_id));
     c->session_state = GFN_SESSION_IDLE;
