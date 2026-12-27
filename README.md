@@ -1,44 +1,60 @@
 <p align="center">
-  <img src="docs/assets/readme-header.png" alt="Kasumi" width="100%">
+  <img src="docs/assets/readme-header.webp" alt="Kasumi: your PC and console games, streamed to a New 3DS" width="100%">
 </p>
 
 <p align="center">
-  <b>Play GeForce NOW, Xbox Cloud Gaming and your own PC's Steam games on the New Nintendo 3DS.</b><br>
-  A native, unofficial game hub with a calm, Japanese-inspired design.
+  <b>Play GeForce NOW, Xbox and your own PC's Steam games on the New Nintendo 3DS.</b><br>
+  A free, unofficial homebrew app. Also on PS Vita, as an early release.
 </p>
 
 <p align="center">
   <a href="https://github.com/p0mpurin/Kasumi/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/p0mpurin/Kasumi?label=release&color=7EBEA5&style=flat-square"></a>
   <a href="https://github.com/p0mpurin/Kasumi/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/p0mpurin/Kasumi/total?color=7EBEA5&style=flat-square"></a>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-New%203DS%20%7C%20New%202DS%20XL-7EBEA5?style=flat-square">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-New%203DS%20%7C%20New%202DS%20XL%20%7C%20PS%20Vita-7EBEA5?style=flat-square">
   <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-7EBEA5?style=flat-square"></a>
   <a href="https://discord.gg/K9Jy3t7YHE"><img alt="Discord" src="https://img.shields.io/badge/discord-join%20the%20chat-7EBEA5?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://ko-fi.com/p0mpurin"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/ko--fi-support%20Kasumi-7EBEA5?style=flat-square&logo=ko-fi&logoColor=white"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/p0mpurin/Kasumi/releases"><b>Download</b></a> ·
+  <a href="https://github.com/p0mpurin/Kasumi/releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
   <a href="#getting-started">Getting started</a> ·
-  <a href="#faq">FAQ</a> ·
-  <a href="https://discord.gg/K9Jy3t7YHE">Discord</a> ·
-  <a href="#support-kasumi">Support</a> ·
-  <a href="https://github.com/p0mpurin/Kasumi/issues/new/choose">Report a problem</a>
+  <a href="docs/CONTROLS.md">Controls</a> ·
+  <a href="docs/FAQ.md">FAQ</a> ·
+  <a href="https://discord.gg/K9Jy3t7YHE">Discord</a>
 </p>
 
 ---
 
-**Kasumi** (霞, "mist") turns the New 3DS, New 3DS XL and New 2DS XL into a
-little game hub with three ways to play:
+## Three ways to play
 
-- **GeForce NOW**: your Steam, Epic and other PC games, running on NVIDIA's
-  servers. **Cloud gaming on the 3DS, no PC needed.**
-- **Xbox Cloud Gaming** *(beta)*: Game Pass games, and free ones like
-  Fortnite, from Microsoft's servers.
-- **Steam Link**: the games on *your own* PC, streamed over your home Wi-Fi.
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/assets/service-geforce-now.webp" width="100%" alt="GeForce NOW: PC games from NVIDIA's servers"><br>
+      Your Steam, Epic and other PC games, running on NVIDIA's servers.
+      <b>No PC needed</b>, and the free tier works.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/assets/service-xbox.webp" width="100%" alt="Xbox: Game Pass, or your own console"><br>
+      Game Pass and free-to-play games from the cloud <i>(beta)</i>, or
+      <b>Remote Play from your own Xbox</b> <i>(new)</i>, no Game Pass needed.
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/assets/service-steam-link.webp" width="100%" alt="Steam Link: games from your own PC"><br>
+      Anything Steam on <b>your own PC</b> can run, over your home Wi-Fi. Pair
+      once with a code, nothing else to install.
+    </td>
+  </tr>
+</table>
 
-The games run elsewhere; the 3DS decodes the video in hardware, plays the
-audio and sends your buttons back. Kasumi is not affiliated with NVIDIA,
-Microsoft, Valve or the OpenNOW project.
+<p align="center">
+  <img src="docs/assets/how-it-works.webp" width="100%" alt="The games run on NVIDIA's servers, Microsoft's servers, your Xbox or your PC. Video and sound go to the 3DS, and your buttons go back.">
+</p>
+
+**Kasumi** (霞) means "mist". It is not affiliated with NVIDIA, Microsoft,
+Valve, Nintendo or the OpenNOW project.
 
 <p align="center">
   <a href="https://www.youtube.com/watch?v=mM7W9iZ7E_Q"><img src="https://img.youtube.com/vi/mM7W9iZ7E_Q/hqdefault.jpg" width="480" alt="Kasumi showcase video: GeForce NOW on the New 3DS"></a><br>
@@ -47,84 +63,61 @@ Microsoft, Valve or the OpenNOW project.
 
 ## Features
 
-**A game hub.** Kasumi opens on a hub where each service is a hand-painted
-card: misty mountains for GeForce NOW, a bamboo grove for Xbox, a moonlit hot
-spring for Steam Link. Press A and the card grows into that service; B brings
-you back. Your games sit on a shelf of covers that load around the one you're
-looking at, and *Continue* puts your last game one press away.
-
-**Steam Link.** Pair once by typing a code into Steam on your PC; no NVIDIA
-or Microsoft account needed. Play Steam Big Picture, your desktop, your
-recently played games and non-Steam games you added to Steam. The right stick
-can drive the PC's mouse, and in picture mode the lower screen shows the game so
-you tap where to click, made for point-and-click games. The on-screen or phone
-keyboard types on the PC, up to four PCs can be paired (press Y in the Steam library), and *Quit game*
-closes the game on the PC when you leave.
-
-**Xbox Cloud Gaming** *(beta)*. Sign in with your Microsoft account from your
-phone and play Game Pass and free-to-play games, with your place in the queue
-and an estimated wait. Xbox streams every game but Fortnite in 720p; the 3DS
-decodes it at half size and shows a steady 30 fps.
-
-**Xbox Remote Play** *(new)*. Stream your own Xbox One or Series console, no
-Game Pass needed: in the Xbox library press Y for your consoles and pick one.
-A console in standby wakes up by itself (turn on **Settings > Devices &
-connections > Remote features** on the Xbox first). Away from home, the
-Xbox's router needs UPnP or UDP port 9002 forwarded. Written by
-[lucahttp](https://github.com/lucahttp).
-
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="docs/assets/feature-gyro.png" width="160" alt=""><br>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/assets/tile-controls.webp" width="100%" alt=""><br>
       <b>Plays like a controller</b><br>
-      PlayStation-style layout, touch L3 / R3 / PS, and optional gyro aiming.
+      PlayStation-style layout, touch L3 / R3 / PS, gyro aiming, and custom
+      button mapping per game.
     </td>
-    <td align="center" width="33%">
-      <img src="docs/assets/feature-zoom.png" width="160" alt=""><br>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/assets/tile-zoom.webp" width="100%" alt=""><br>
       <b>Readable on a small screen</b><br>
-      The top screen's 800-pixel mode, zoom, and saved zoom zones per game.
+      The top screen's 800-pixel mode, zoom zones saved per game, and a
+      magnifier on the lower screen.
     </td>
-    <td align="center" width="33%">
-      <img src="docs/assets/feature-connection.png" width="160" alt=""><br>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/assets/tile-connection.webp" width="100%" alt=""><br>
       <b>Tuned for 3DS Wi-Fi</b><br>
-      Uses both New 3DS CPU cores, smooth frame pacing and a built-in connection check.
+      Hardware video decoding, smooth frame pacing, and a connection check that
+      suggests a bitrate.
     </td>
   </tr>
 </table>
 
-- **Works in your country** (GeForce NOW): *Server* on Auto pings every
-  GeForce NOW server and uses the fastest, measured again on each new Wi-Fi
-  network. Where GeForce NOW is sold by a local partner (the GeForce NOW
-  Alliance), pick it in Settings and sign in with that account.
-- **Gets you into the game** (GeForce NOW): Kasumi follows your place in the
-  queue as NVIDIA moves it between servers, offers to resume or end a game
-  still running on your account, and when NVIDIA is still releasing your last
-  session it counts down and tries again by itself.
-- **Steadier Wi-Fi while you play**: StreetPass, SpotPass and other
-  background Wi-Fi work pause during a game (like Moonlight does), so the
-  radio stays on the stream. If a network was choppy last time, the next
-  session there starts in *Weak / hotspot* mode by itself.
-- **Your library as a shelf of covers**, saved on the SD card so it opens
-  instantly, with All / Favourites / Recent tabs and a page for every game.
-  Covers download in the background, the focused game first.
-- **Per-game options**: bitrate, gyro, button layout and a fully **custom
-  button mapping** just for that game.
-- **Queue with an estimate and an alert**: the free-tier queue shows a wait
-  time that learns from your own queues. Close the lid while you wait; when
-  the rig is ready the notification light pulses and a chime plays.
-- **Picks up where you left off**: *Continue* relaunches your last game in
-  one press, and if Kasumi ever closes mid-game, the next start offers to
-  resume the game still running on your rig.
-- **Stream menu** (hold START + SELECT): screenshots, controls sheet, zoom
-  zones, gyro, sound and disconnect.
-- **Remote keyboard and touchpad** for launchers, sign-in screens and chat.
-- **Comfort**: five colour themes, stream volume, session timer, and
-  automatic reconnect, including after closing the lid, back onto the same
-  rig.
-- **First-run guide** that walks you through everything (skippable).
-- **Updates itself** from GitHub, with release notes on the console; the
-  update page opens by itself when a new version is out.
+**Your games**
+- A shelf of covers with All, Favourites and Recent tabs, saved on the SD card
+  so it opens instantly. *Continue* restarts your last game in one press.
+- Bitrate, gyro, layout and button mapping can be set for one game only.
+
+**While you play**
+- Hold START + SELECT for screenshots, zoom, gyro, sound and disconnect.
+- A remote keyboard and touchpad for launchers, sign-in screens and chat, and
+  voice chat through the console's microphone.
+- Closed the lid or lost Wi-Fi? Kasumi reconnects to the same game.
+
+**GeForce NOW**
+- Shows your place in the queue with a wait estimate. Close the lid while you
+  wait: a chime and the notification light tell you when it's ready.
+- Picks the fastest server for your Wi-Fi, and works with GeForce NOW Alliance
+  partners in countries where they run the service.
+
+**Xbox**
+- In the Xbox library, press Y to see your own consoles. One in standby wakes
+  up by itself. Turn on **Settings > Devices & connections > Remote features**
+  on the Xbox first. Away from home, its router needs UPnP or UDP port 9002
+  forwarded. Remote Play was written by [lucahttp](https://github.com/lucahttp).
+
+**Steam Link**
+- Play Big Picture, your desktop, recent games and non-Steam games. Up to four
+  PCs can be paired.
+- For point-and-click games, the lower screen can show the game so you tap
+  where to click.
+
+**The app itself**
+- Eleven colour themes, a short first-run tour, and updates installed from
+  inside Kasumi with the release notes on screen.
 
 ## Screenshots
 
@@ -205,259 +198,43 @@ VitaShell, and HOME Menu shortcuts and the HOME Menu theme are 3DS-only.
      found, press **X** and type the PC's address instead.
 3. Your games appear on the shelf. Press **A** on one to open it, then **A**
    again to play. **B** goes back to the hub, where the other services wait.
-4. During play, hold **START + SELECT** for the stream menu.
-
-## Controls
-
-| On the hub | |
-|---|---|
-| ◀ ▶ | Choose a service |
-| A | Enter it |
-| START | Continue your last game (when there is one) |
-| SELECT | Settings |
-
-| In a service | |
-|---|---|
-| ◀ ▶ / ▲ ▼ | Browse the shelf / jump five games |
-| A / B | Open a game / back to the hub |
-| L / R | All / Favourites / Recent |
-| X | Search |
-| Y | Refresh the library (Steam Link: your PCs) |
-| START | Continue your last game |
-
-| In game | |
-|---|---|
-| Face buttons | PlayStation positions (bottom = Cross); Letters layout in Settings |
-| Circle Pad / C-Stick | Left / right stick |
-| L R / ZL ZR | L1 R1 / L2 R2 (swappable) |
-| Touch screen | L3, R3 and PS buttons; KEYS, POINTER, ZOOM and MENU |
-| START + SELECT (hold) | Stream menu |
-
-**Mouse:** MOUSE on the lower screen turns the touch screen into a trackpad; A
-clicks. On Steam Link, B right-clicks, and pressing MOUSE again shows the game
-on the lower screen: tap to click there, hold to right-click, C-Stick scrolls.
-
-**Magnifier:** **Settings > Picture > Lower screen panel** shows part of the
-picture 2x or 3x larger in the middle of the lower screen, for a minimap, ammo
-or small text. Drag in it to choose the spot; each game remembers its own.
-
-**3D slider:** **Settings > Controls > 3D slider** gives it a job in games: zoom,
-camera speed (up to twice your setting), dimming the lower screen (the very top
-turns it off, menus light it up again), or holding a button.
-
-**Remote keyboard:** tap keys or use the D-Pad and A. B deletes, Y is space,
-START is Enter, L is Shift (twice for Caps Lock), R switches symbols, ZL is
-Tab, X closes. Typed text is never stored or logged.
-
-**Custom mapping:** open a game, press X (Options) and choose *Button
-mapping*. Press any 3DS button to pick it, then use the Circle Pad (or the
-arrows) to choose what it sends: any PlayStation button, trigger, stick
-click, D-Pad direction, or nothing. Only that game uses the mapping.
-
-## Tips
-
-- **Choppy picture?** Move closer to the router, or set Bitrate to
-  *Steady 1 Mbps* (Settings, or just for one game in its Options).
-- **Want more detail?** On strong Wi-Fi (3 bars), set Bitrate to *Sharp*.
-- **Phone hotspot or far from the router?** Set Settings > Network >
-  *Connection type* to **Weak / hotspot**: a steadier, slightly softer picture
-  that copes with mobile data.
-- **High ping?** Settings > Network > *Server* on Auto picks the GeForce NOW
-  server with the lowest ping from wherever you are; you can also pick one
-  yourself.
-- **Small text?** Use ZOOM and drag the map; save the spot as a zoom zone.
-- **Gyro:** *While aiming* only steers while ZL is held, which suits most
-  shooters.
-- **Connection check** (Settings > System) measures Wi-Fi, latency and speed
-  and suggests a bitrate.
+4. During play, hold **START + SELECT** for the stream menu. Every button is listed in
+   [Controls and tips](docs/CONTROLS.md).
 
 ## FAQ
 
 **Can you cloud game on a 3DS without a PC?**
-Yes. With Kasumi, a New 3DS streams games straight from GeForce NOW's cloud
-servers. You don't need a gaming PC, only the 3DS, Wi-Fi and a GeForce NOW
-account.
+Yes. With GeForce NOW or Xbox Cloud Gaming, a New 3DS streams straight from the
+cloud. You only need the console, Wi-Fi and an account.
 
-**How do I play Steam or other PC games on a 3DS?**
-Two ways. With **GeForce NOW**, link your Steam, Epic, Ubisoft or other store
-account in GeForce NOW (on [play.geforcenow.com](https://play.geforcenow.com)
-or its app), then launch the game from Kasumi; it runs on NVIDIA's servers
-using the copy you own. With **Steam Link**, Kasumi streams the games from
-your own PC instead: pair it once and play anything Steam on that PC can run.
+**Does it work on an original 3DS or 2DS, or in an emulator?**
+No. Kasumi needs the hardware video decoder that only the "New" models have.
 
-**How is Kasumi different from Moonlight?**
-[Moonlight](https://github.com/zoeyjodon/moonlight-N3DS) streams from your
-own PC through Sunshine or NVIDIA GameStream. Kasumi's Steam Link streams from
-your own PC through Steam itself, with nothing else to install, and its other
-two services need no PC at all.
-
-**A game on my PC ignores the controller (Steam Link).**
-Some PC games only take keyboard and mouse, like Minecraft Java Edition. In
-Steam on the PC, turn on Steam Input for that game and pick a keyboard and
-mouse layout, or add a controller mod (Controlify, for Minecraft).
-
-**The left stick only scrolls or zooms (Steam Link).**
-On the PC's desktop, Steam applies its desktop controls, where the left stick is
-a scroll wheel. Start the game from Big Picture, or on the PC set **Steam >
-Settings > Controller > Desktop layout** to Gamepad.
-
-**Can I see the Japanese under the button names?**
-Since 1.3 Kasumi starts in English only. Turn the small Japanese lines on in
-**Settings > System > Japanese labels**. The kanji artwork shows either way.
-
-**Kasumi can't find my PC (Steam Link).**
-Some routers, guest networks and PC firewalls block the search. Press **X** on
-the Steam Link card (or Y, then X, once paired) and type your PC's IPv4
-address: run `ipconfig` on the PC and look for a number like 192.168.1.20. If
-nothing answers there either, set the PC's network to *Private* in Windows'
-network settings, or allow Steam through Windows Firewall. On Linux, open UDP
-ports 27031-27036 and TCP ports 27036-27037 in the firewall (ufw, firewalld).
-
-**Do I need a paid GeForce NOW membership?**
-No. The free tier works, with a queue before each session and a one-hour
-limit. Kasumi shows the queue with a wait estimate and warns you before the
-hour ends.
-
-**Does it work on an original 3DS or 2DS?**
-No. Kasumi decodes video with the hardware decoder that only the "New"
-models have.
-
-**30 or 60 FPS, and which bitrate?**
-GeForce NOW and Steam Link stream at 30 FPS by default; *Settings > Picture >
-Frame rate* offers 60 FPS (beta), which wants strong Wi-Fi. Xbox Cloud Gaming
-shows a steady 30 FPS of Xbox's 60. For GeForce NOW, Kasumi uses about 1.3 Mbps by default
-(*Adaptive*), about 1.8-2 Mbps with *Sharp* on strong Wi-Fi, and about 1 Mbps
-with *Steady 1 Mbps* for weak Wi-Fi or a phone hotspot.
+**Do I need to pay for GeForce NOW?**
+No. The free tier works, with a queue before each session and a one-hour limit.
 
 **How is the latency?**
-It depends mostly on your distance to NVIDIA's servers and on your Wi-Fi. In
-testing, the network round trip was around 60-80 ms, plus one or two frames
-that Kasumi holds back to keep the picture smooth. It feels fine for
-adventure, RPG and most action games, less so for competitive shooters. The
-stream stats show your live ping.
+In testing the network round trip was around 60-80 ms, plus one or two frames.
+It suits adventure, RPG and most action games better than competitive shooters.
 
-**Is my account safe? Should I link Steam?**
-Kasumi signs in through NVIDIA's and Microsoft's own device-code pages on your
-phone or PC and never sees those passwords. It never sees your Steam password
-either: store accounts are linked inside GeForce NOW itself, and Steam Link
-pairs with your PC through the code you approve in Steam, the same way Valve's
-own Steam Link app does. The code is open source, so anyone can check what it
-does. It is an unofficial client, so, as with any third-party client, use it
-at your own discretion.
+**Is my account safe?**
+You sign in on NVIDIA's or Microsoft's own page, on your phone or PC, so Kasumi
+never sees your password. It is still an unofficial client, so use it at your own
+discretion.
 
-**My game save is gone. Did Kasumi delete it?**
-No. Kasumi never touches saves: they are kept by the game's store (Steam
-Cloud, Epic, Ubisoft...) or the game's own account. Leaving the stream closes
-the game at once, so **quit from the game's own menu first** to let it save
-and sync. Also check you launched the same store's version as before.
-
-**GeForce NOW in my country is sold by a local partner. Does it work?**
-Yes (still new). In some countries GeForce NOW is run by a GeForce NOW
-Alliance partner with its own accounts and servers. Open **Settings > Account
-> GeForce NOW provider**, pick your partner, sign out if you were signed in,
-and sign in again; your library, servers and sessions then go through that
-partner. The list comes from NVIDIA, and players have confirmed it works with
-ABYA and Digevo (Chile) and Pentanet (Australia). Keep *NVIDIA* if your
-account is NVIDIA's own, even when a partner exists in your country. Partner
-queues can be much longer than NVIDIA's.
-
-**"This account can't stream here" or an empty library?**
-Usually the account and the provider don't match: an NVIDIA account signed in
-through a partner, or a partner account signed in through NVIDIA. Change
-**Settings > Account > GeForce NOW provider**, sign out and sign in again.
-
-**"Launch failed" or a countdown before my game starts?**
-- **Session limit (HTTP 403)**: NVIDIA still counts an earlier session (it
-  can take a few minutes to release one), or GeForce NOW is open on another
-  device. If a game is running elsewhere, Kasumi offers to resume it here or
-  end it; otherwise it counts down and tries again by itself. Closing
-  GeForce NOW on your other devices and browser tabs helps.
-- **Too many requests (HTTP 429)**: NVIDIA limits launch attempts after
-  several in a row. Kasumi waits it out and tries again by itself; pressing
-  launch over and over makes it last longer.
-- **"Limited mode" (HTTP 500)**: NVIDIA has restricted streaming on the
-  account itself. Check whether it can play on
-  [play.geforcenow.com](https://play.geforcenow.com); if not, the account needs
-  sorting out with NVIDIA.
-
-**Kasumi asked me to sign in again. Why?**
-Your login is renewed in the background. If NVIDIA can't be reached at that
-moment (no Wi-Fi yet, a busy server), Kasumi keeps your login and just asks
-you to try again; you only need to sign in again when NVIDIA no longer
-accepts the old login.
-
-**Does it run on an emulator (Citra / Azahar)?**
-No. Kasumi needs the New 3DS hardware video decoder and a real network
-connection.
-
-**What happens when I close the lid mid-game?**
-The 3DS turns Wi-Fi off when the lid closes, so the stream stops. Kasumi keeps
-your game on the rig and reconnects on its own when you open the lid again.
-
-**Which games work?**
-Any game in your GeForce NOW or Xbox Cloud Gaming library, and anything Steam
-on your PC can run. Kasumi shows up as a standard
-controller, so games with controller support work out of the box, and Steam
-games work too even without native controller support, because Steam Input
-translates the controller for them. The touchpad and keyboard are for
-navigating launchers, sign-in screens and chat, not for playing.
+**Something isn't working?** The [full FAQ](docs/FAQ.md) covers launch errors,
+an empty library, PCs that aren't found, controller problems and more.
 
 ## Privacy
 
-**Who Kasumi talks to.** Only the services you set up: NVIDIA (sign-in, your
-library, servers and game sessions), or your GeForce NOW partner if you picked
-one; Microsoft (sign-in, Xbox Cloud Gaming sessions and the Game Pass catalog);
-and, for Steam Link, your own PC on your home network, plus Steam's store for
-the names and covers of games you played. Also GitHub, to check for and
-download updates; and Kasumi's report service, only if you allow it (below).
-When a cloud game starts, the stream also asks NVIDIA's and Google's public
-STUN servers for your public address, as browsers do for video calls; nothing
-else is sent to them.
+Kasumi only talks to the services you set up, GitHub for updates, and its own
+report service if you allow it. Reports and performance stats are **opt-in**.
 
-**What stays on your SD card** (`sdmc:/3ds/kasumi/`):
+Never share `gfn-session.json`, `xcloud-login.json` or `steam-link.json` from
+`sdmc:/3ds/kasumi/`: they let others use your accounts or stream from your PC.
+The diagnostic logs leave logins out and are safe to attach to bug reports.
 
-- `gfn-session.json`, `xcloud-login.json` and `steam-link.json`: your
-  GeForce NOW login, your Microsoft login and your PC pairings. **Never share
-  these files.** No password is in them (you never type one on the 3DS), but
-  they let anyone use those accounts or stream from your PC.
-- Your settings, library cache, chosen provider, a random console ID made by
-  Kasumi, and the diagnostic logs.
-- The names of Wi-Fi networks you played on, with their fastest server and
-  whether the last session there was choppy. They are used to pick the server
-  and *Weak / hotspot* mode, and are never logged or sent anywhere.
-
-The diagnostic logs (`kasumi-diagnostic.txt` and
-`kasumi-diagnostic-previous.txt`) exclude tokens, passwords and anything you
-type, and are safe to attach to bug reports.
-
-**Sharing is opt-in.** Kasumi asks once, **"Help improve Kasumi?"**. If you
-choose *Share*, it sends:
-
-- **Problem reports**: the log, on its own when something goes wrong (the
-  previous run crashed, froze or lost power, a game failed to launch, or the
-  stream could not reconnect), at most once per run and never during a game.
-- **Performance stats**: after each session of 30 seconds or more, a few
-  numbers (session length, game, server, ping, bitrate, frame rate, lost and
-  repeated frames, reconnects, decode time), and for each launch whether the
-  game started and why not, the provider, queue time and how long it took.
-  Each comes with Kasumi's version and the random install ID, so one
-  console's numbers can be grouped. No log text, no account, no addresses.
-  Kept 90 days.
-
-If you choose *No thanks*, nothing is ever sent unless you use **Send
-diagnostic report** yourself. Change either one anytime under Settings >
-System (*Share problem reports*, *Share performance stats*); turning stats off
-also deletes the ones not sent yet.
-
-A report holds the logs of this run and the previous one, your
-`settings.json` (including the random install ID, which is not linked to your
-NVIDIA account), and the newest Luma crash dump of Kasumi from the last few
-days. Public IP addresses in the logs are shortened to their first two
-numbers, and your login is never included. Reports are kept for 30 days and
-are only readable by the developer. The service doesn't store your IP
-address: it only keeps a scrambled hourly counter to stop flooding, deleted
-after an hour. The service's code is in
-[`server/report-worker`](server/report-worker).
+[Read exactly what is sent, stored and kept](docs/PRIVACY.md).
 
 ## Reporting problems
 
@@ -472,16 +249,6 @@ You can also attach the files yourself: `sdmc:/3ds/kasumi/kasumi-diagnostic.txt`
 crash, the newest Luma dump from `sdmc:/luma/dumps/arm11/`. Ideas are welcome
 as [feature requests](https://github.com/p0mpurin/Kasumi/issues/new?template=feature_request.yml).
 
-## Support Kasumi
-
-Kasumi is free and always will be. If it made your 3DS feel new again, you
-can support its development on **[Ko-fi](https://ko-fi.com/p0mpurin)**.
-20% of every donation goes to charity.
-
-<p align="center">
-  <a href="https://ko-fi.com/p0mpurin"><img alt="Support Kasumi on Ko-fi" src="https://img.shields.io/badge/ko--fi-support%20Kasumi-7EBEA5?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
-</p>
-
 ## Community
 
 <p align="center">
@@ -493,45 +260,22 @@ can support its development on **[Ko-fi](https://ko-fi.com/p0mpurin)**.
 The same code is in Kasumi under **Settings > System > Kasumi Discord**: scan it
 with your phone straight from the 3DS.
 
+## Support Kasumi
+
+Kasumi is free and always will be. If it made your 3DS feel new again, you
+can support its development on **[Ko-fi](https://ko-fi.com/p0mpurin)**.
+20% of every donation goes to charity.
+
+<p align="center">
+  <a href="https://ko-fi.com/p0mpurin"><img alt="Support Kasumi on Ko-fi" src="https://img.shields.io/badge/ko--fi-support%20Kasumi-7EBEA5?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
+</p>
+
 ## Building
 
-Install devkitPro with the 3DS packages (plus CMake):
-
-```sh
-pacman -S --needed 3ds-dev 3ds-curl 3ds-jansson 3ds-mbedtls 3ds-libopus 3ds-cmake
-```
-
-From devkitPro MSYS in the repository root, build the WebRTC transport once,
-then the app:
-
-```sh
-bash tools/build-transport.sh
-make
-make cia MAKEROM=/path/to/makerom BANNERTOOL=/path/to/bannertool
-```
-
-`make` produces `Kasumi.3dsx`; `make cia` needs
-[makerom](https://github.com/3DSGuy/Project_CTR) and
-[bannertool](https://github.com/Steveice10/bannertool). How the stream,
-pacing and input work is described in [docs/TECHNICAL.md](docs/TECHNICAL.md).
-
-For the PS Vita, install [VitaSDK](https://vitasdk.org/) with
-`vdpm curl opus`, then from the same shell:
-
-```sh
-bash tools/build-transport-vita.sh
-bash tools/build-aecm-vita.sh
-bash tools/build-vita.sh
-```
-
-`tools/build-vita.sh` produces `Kasumi.vpk`. The shared code lives in
-`source/`; each console's side of `include/platform.h` is in `source/3ds/`
-and `source/vita/`.
-
-To publish a release, set the version in the Makefile, write
-`docs/releases/v<version>.md`, and run `bash tools/make-release.sh` (with
-`MAKEROM` and `BANNERTOOL` set); it builds the CIA, the .3dsx and
-`SHA256SUMS` and prints the `gh release create` command.
+`make` builds the 3DS app with devkitPro, and `tools/build-vita.sh` the Vita one
+with VitaSDK. See [Building Kasumi](docs/BUILDING.md) for the setup,
+[how Kasumi works](docs/HOW-KASUMI-WORKS.md) for a tour, and the
+[technical notes](docs/TECHNICAL.md) for the details.
 
 ## Credits
 
