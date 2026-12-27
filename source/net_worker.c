@@ -71,6 +71,18 @@ static void publish(void)
 #define HOME_THEME_DIR "sdmc:/Themes"
 #define HOME_THEME_PATH HOME_THEME_DIR "/Kasumi Theme.zip"
 
+/* A new session was made. Cancelled at the last moment, it is ended again:
+ * it would hold the account's slot with nobody playing. */
+static bool keep_launch(const GfnGame *game)
+{
+    gfn_active_save(&g_work, game);
+    if (!http_cancelled() || g_quit) return true;
+    diagnostic_log("WORKER", "launch cancelled after the session was made: ending it");
+    http_cancel_clear();
+    if (!gfn_stop_session(&g_work)) g_work.session_state = GFN_SESSION_ERROR;
+    return false;
+}
+
 static bool home_theme_download(GfnClient *c)
 {
     HttpResponse r;
@@ -103,18 +115,6 @@ static bool home_theme_download(GfnClient *c)
         snprintf(c->status, sizeof(c->status), "%s", zip ? i18n_text("Couldn't save the theme to the SD card.")
                                                          : i18n_text("The theme download didn't work. Try again later."));
     return ok;
-}
-
-/* A new session was made. Cancelled at the last moment, it is ended again:
- * it would hold the account's slot with nobody playing. */
-static bool keep_launch(const GfnGame *game)
-{
-    gfn_active_save(&g_work, game);
-    if (!http_cancelled() || g_quit) return true;
-    diagnostic_log("WORKER", "launch cancelled after the session was made: ending it");
-    http_cancel_clear();
-    if (!gfn_stop_session(&g_work)) g_work.session_state = GFN_SESSION_ERROR;
-    return false;
 }
 
 static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
