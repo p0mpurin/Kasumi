@@ -14,6 +14,7 @@
 #include "diagnostic.h"
 #include "game_art.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "shortcut_cia.h"
 #include "ui.h"
 
@@ -101,8 +102,7 @@ static void unlock(void) { plat_unlock(&g_lock); }
 static json_t *map(void)
 {
     if (g_map) return g_map;
-    json_error_t error;
-    g_map = json_load_file(SHORTCUTS_PATH, 0, &error);
+    g_map = json_file_load(SHORTCUTS_PATH);
     if (!json_is_object(g_map)) {
         json_decref(g_map);
         g_map = json_object();
@@ -112,7 +112,7 @@ static json_t *map(void)
 
 static void save_map(void)
 {
-    json_dump_file(map(), SHORTCUTS_PATH, JSON_COMPACT);
+    json_file_save(map(), SHORTCUTS_PATH, JSON_COMPACT);
 }
 
 static void id_key(u64 title_id, char out[17])

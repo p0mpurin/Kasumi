@@ -14,6 +14,7 @@
 #include "app_paths.h"
 #include "diagnostic.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "provider.h"
 #include "webrtc_transport.h"
 #include "xcloud_stream.h"
@@ -28,7 +29,8 @@
 #define XC_UA "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " \
               "Chrome/130.0.0.0 Safari/537.36"
 #define XC_LOGIN_PATH APP_DATA_DIR "/xcloud-login.json"
-#define XC_LOGIN_TMP APP_DATA_DIR "/xcloud-login.tmp"
+/* 1.3.0 and older left this behind when a save was cut off. */
+#define XC_LOGIN_OLD_TMP APP_DATA_DIR "/xcloud-login.tmp"
 #define XC_LIBRARY_PATH APP_DATA_DIR "/xcloud-library.json"
 #define XC_RESPONSE_MAX (2 * 1024 * 1024)
 /* Entitled titles are fetched in pages; the catalog names them in batches. */
@@ -119,8 +121,7 @@ static json_int_t integer(json_t *object, const char *key)
 
 static json_t *login_file(void)
 {
-    json_error_t error;
-    json_t *root = json_load_file(XC_LOGIN_PATH, 0, &error);
+    json_t *root = json_file_load(XC_LOGIN_PATH);
     if (json_is_object(root)) return root;
     json_decref(root);
     return NULL;
@@ -193,12 +194,7 @@ static bool login_save(const GfnClient *c)
     }
     if (!root) return false;
     plat_lock(&g_login_lock);
-    bool ok = json_dump_file(root, XC_LOGIN_TMP, JSON_COMPACT) == 0;
-    if (ok) {
-        remove(XC_LOGIN_PATH);
-        ok = rename(XC_LOGIN_TMP, XC_LOGIN_PATH) == 0;
-    }
-    if (!ok) remove(XC_LOGIN_TMP);
+    const bool ok = json_file_save(root, XC_LOGIN_PATH, JSON_COMPACT);
     plat_unlock(&g_login_lock);
     json_decref(root);
     return ok;
@@ -246,8 +242,8 @@ bool xcloud_login_saved(void)
 void xcloud_sign_out(void)
 {
     plat_lock(&g_login_lock);
-    remove(XC_LOGIN_PATH);
-    remove(XC_LOGIN_TMP);
+    json_file_remove(XC_LOGIN_PATH);
+    remove(XC_LOGIN_OLD_TMP);
     remove(XC_LIBRARY_PATH);
     plat_unlock(&g_login_lock);
     xbox_consoles_clear();

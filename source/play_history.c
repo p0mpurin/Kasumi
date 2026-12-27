@@ -7,6 +7,7 @@
 
 #include "app_paths.h"
 #include "file_worker.h"
+#include "json_file.h"
 
 #define HISTORY_PATH APP_DATA_DIR "/history.json"
 
@@ -14,9 +15,8 @@ static json_t *g_history;
 
 void play_history_load(void)
 {
-    json_error_t error;
     json_decref(g_history);
-    g_history = json_load_file(HISTORY_PATH, 0, &error);
+    g_history = json_file_load(HISTORY_PATH);
     if (!json_is_object(g_history)) {
         json_decref(g_history);
         g_history = json_object();
