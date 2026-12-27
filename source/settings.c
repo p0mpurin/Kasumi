@@ -62,9 +62,9 @@ void settings_defaults(AppSettings *settings)
     settings->lid_mode = LID_PAUSE;
     settings->guide_done = false;
     settings->auto_update = true;
-    /* Kasumi's own releases are betas for now, so beta is the default
-     * channel; otherwise a beta build would never see its successor. */
-    settings->update_beta = true;
+    /* Betas are for players who choose them. A beta build starts on the beta
+     * channel, or it would never see its successor. */
+    settings->update_beta = strstr(APP_VERSION, "-beta") != NULL;
     settings->net_weak = false;
     settings->share_reports = SHARE_ASK;
     settings->share_stats = false;
