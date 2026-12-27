@@ -159,7 +159,11 @@ static bool send_report(PeerConnection *pc, const GfnGamepadState *pad)
         packet[at + 18] = 0; packet[at + 19] = 0; packet[at + 20] = 0; packet[at + 21] = 1; /* virtual, big-endian */
         at += 22;
     }
-    return peer_connection_datachannel_send_binary_sid(pc, (char *)packet, at, SID_INPUT) >= 0;
+    /* A whole controller state, said again within 100 ms: a lost one is
+     * skipped, as on GeForce NOW. Sent reliably, a Wi-Fi freeze filled the
+     * resend queue with old states: they arrived after the freeze, and new
+     * input was refused until they had. */
+    return peer_connection_datachannel_send_binary_lossy_sid(pc, (char *)packet, at, SID_INPUT) >= 0;
 }
 
 static bool open_channels(PeerConnection *pc)
@@ -283,6 +287,15 @@ void xcloud_stream_on_data(WebRtcTransport *t, const char *data, size_t length, 
         diagnostic_log("XCLOUD", "rx sid=%u type=%s target=%.80s", sid, type ? type : "-", target ? target : "-");
     }
     json_decref(root);
+}
+
+void xcloud_stream_release_input(void *peer)
+{
+    if (!peer || !x.configured) return;
+    /* As the last state, so the next tick sees what is held as a change. */
+    memset(&x.last, 0, sizeof(x.last));
+    x.sent_once = send_report(peer, &x.last);
+    x.last_input_at = plat_time_ms();
 }
 
 void xcloud_stream_tick(WebRtcTransport *t, void *peer)

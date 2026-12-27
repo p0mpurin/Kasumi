@@ -412,6 +412,15 @@ static void launch_game(const GfnGame *game)
     if (g_app.settings.voice_cues) menu_audio_cue(MENU_CUE_ITTERASSHAI);
 }
 
+/* Lets go of a mouse button. False when it couldn't be sent and the PC
+ * still holds it: the caller tries again. */
+static bool mouse_release(bool right)
+{
+    const bool sent = right ? webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, false)
+                            : webrtc_transport_mouse_button(&g_transport, false);
+    return sent || !g_transport.peer || !g_transport.input_ready;
+}
+
 static void release_stream_input(void)
 {
     if (g_mouse_a_held || g_mouse_tap_held) webrtc_transport_mouse_button(&g_transport, false);
@@ -1312,32 +1321,21 @@ static void picture_touch_end(void)
 
 static void update_pointer_click(u32 down, u32 held)
 {
-    if (g_mouse_tap_held && plat_time_ms() >= g_mouse_tap_release_at) {
-        webrtc_transport_mouse_button(&g_transport, false);
-        g_mouse_tap_held = false;
-    }
+    if (g_mouse_tap_held && plat_time_ms() >= g_mouse_tap_release_at) g_mouse_tap_held = !mouse_release(false);
     const bool can_click = g_app.view == VIEW_STREAM && g_transport.pointer_mode &&
                            !g_transport.keyboard_mode && !g_app.stream_menu && !g_app.controls_open &&
                            g_app.modal == MODAL_NONE && g_transport.input_ready;
     /* Steam Link: B is the right button (GeForce NOW's mouse has only the left). */
     static bool b_held;
-    if (b_held && (!can_click || !(held & PLAT_KEY_B))) {
-        webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, false);
-        b_held = false;
-    }
+    if (b_held && (!can_click || !(held & PLAT_KEY_B))) b_held = !mouse_release(true);
     if (can_click && g_transport.steam && (down & PLAT_KEY_B) && !b_held)
         b_held = webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, true);
     if (g_mouse_a_held && (!can_click || !(held & PLAT_KEY_A)) &&
-        (!can_click || plat_time_ms() >= g_mouse_a_min_release_at)) {
-        webrtc_transport_mouse_button(&g_transport, false);
-        g_mouse_a_held = false;
-    }
+        (!can_click || plat_time_ms() >= g_mouse_a_min_release_at))
+        g_mouse_a_held = !mouse_release(false);
     if (can_click && (down & PLAT_KEY_A) && !g_mouse_a_held) {
-        if (g_mouse_tap_held) {
-            webrtc_transport_mouse_button(&g_transport, false);
-            g_mouse_tap_held = false;
-        }
-        g_mouse_a_held = webrtc_transport_mouse_button(&g_transport, true);
+        if (g_mouse_tap_held) g_mouse_tap_held = !mouse_release(false);
+        g_mouse_a_held = !g_mouse_tap_held && webrtc_transport_mouse_button(&g_transport, true);
         if (g_mouse_a_held) g_mouse_a_min_release_at = plat_time_ms() + 55;
     }
     if (!can_click) g_touchpad_active = false;

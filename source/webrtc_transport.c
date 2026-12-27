@@ -752,7 +752,15 @@ static PlatThread g_media_thread;
 static volatile bool g_media_run;
 static volatile bool g_media_paused;
 
-void webrtc_transport_pause(bool paused) { g_media_paused = paused; }
+/* The main loop reads the buttons and sends them. When it stops (a freeze,
+ * the HOME Menu) the game keeps the last state it got: whatever was held
+ * stays held. After this long the media thread lets go of everything, and
+ * the first tick afterwards sends what is really held. */
+#define INPUT_STALL_MS 500
+#define INPUT_STALL_REPEAT_MS 100
+static volatile uint32_t g_input_tick_ms;
+static void release_input(WebRtcTransport *t);
+static void release_stalled_input(WebRtcTransport *t);
 
 void webrtc_transport_lock(void) { plat_rlock(&g_peer_lock); }
 void webrtc_transport_unlock(void) { plat_runlock(&g_peer_lock); }
@@ -814,6 +822,7 @@ static void media_main(void *arg)
             plat_sleep_ns(10000000LL);
             continue;
         }
+        release_stalled_input(t);
         /* Timers (ICE, DTLS, RTCP, re-requests) need a turn even when
          * quiet, as on the main loop before. */
         const uint64_t now = plat_time_ms();
@@ -860,6 +869,7 @@ static void media_thread_start(WebRtcTransport *t)
 {
     const int priority = plat_thread_priority();
     g_media_run = true;
+    g_input_tick_ms = (uint32_t)plat_time_ms();
     g_media_thread = plat_thread_create(media_main, t, 32 * 1024, priority - 1, 2, false);
     t->media_threaded = g_media_thread != NULL;
     if (!t->media_threaded) g_media_run = false;
@@ -895,6 +905,18 @@ void webrtc_transport_wait(WebRtcTransport *t, int timeout_ms)
 
 /* The one transport (main.c's), for peers the network worker prepares. */
 static WebRtcTransport *g_owner;
+
+void webrtc_transport_pause(bool paused)
+{
+    if (paused && g_owner && g_owner->peer) {
+        /* Nothing is sent or resent from here on, so more than once. */
+        plat_rlock(&g_peer_lock);
+        for (unsigned i = 0; i < 3; ++i) release_input(g_owner);
+        plat_runlock(&g_peer_lock);
+    }
+    g_input_tick_ms = (uint32_t)plat_time_ms();
+    g_media_paused = paused;
+}
 
 void webrtc_transport_init(WebRtcTransport *t)
 {
@@ -1406,8 +1428,74 @@ void webrtc_transport_tick(WebRtcTransport *t, NvstSignal *signal)
 {
     if (!t->peer) return;
     plat_rlock(&g_peer_lock);
+    g_input_tick_ms = (uint32_t)plat_time_ms();
     if (t->steam) steam_tick(t);
     else transport_tick(t, signal);
+    plat_runlock(&g_peer_lock);
+}
+
+/* GeForce NOW: one full controller state. If it is lost, the next one (16 ms
+ * later) says the same, so it is skipped rather than resent. Mouse clicks and
+ * keys stay reliable. */
+static void send_gamepad(WebRtcTransport *t, const GfnGamepadState *state, uint64_t now,
+                         uint16_t *sid, size_t *size)
+{
+    uint8_t packet[54];
+    const uint64_t timestamp_us = (now - t->connected_at) * 1000ULL;
+    *sid = 0;
+    if (t->prefer_partial_input && t->partial_channel_requested && now - t->partial_channel_at >= 250) {
+        *size = gfn_input_encode_gamepad_partial(packet, state, timestamp_us, t->partial_sequence++);
+        *sid = PARTIAL_INPUT_SID;
+    } else {
+        *size = gfn_input_encode_gamepad_wire(packet, state, timestamp_us, t->input_protocol_version);
+    }
+    if (peer_connection_datachannel_send_binary_lossy_sid(t->peer, (char *)packet, *size, *sid) >= 0)
+        t->input_reports++;
+}
+
+/* Tells the game that nothing is held. Under g_peer_lock. */
+static void release_input(WebRtcTransport *t)
+{
+    if (!t->peer || t->state != WEBRTC_CONNECTED || !t->input_ready) return;
+    if (t->steam) {
+        steam_session_release_pad(t->peer);
+    } else if (t->xcloud) {
+        xcloud_stream_release_input(t->peer);
+    } else {
+        const GfnGamepadState none = {0};
+        uint16_t sid;
+        size_t size;
+        send_gamepad(t, &none, plat_time_ms(), &sid, &size);
+        /* The next tick sees what is still held as a change. */
+        t->last_input_buttons = 0;
+        t->last_input_left_trigger = t->last_input_right_trigger = 0;
+        t->last_input_left_x = t->last_input_left_y = 0;
+        t->last_input_right_x = t->last_input_right_y = 0;
+    }
+}
+
+/* On the media thread. */
+static void release_stalled_input(WebRtcTransport *t)
+{
+    static uint32_t released_at;
+    static bool released;
+    const uint32_t now = (uint32_t)plat_time_ms();
+    /* Signed: the main loop may tick between the two reads. */
+    if ((int32_t)(now - g_input_tick_ms) < INPUT_STALL_MS) {
+        released = false;
+        return;
+    }
+    if (released && now - released_at < INPUT_STALL_REPEAT_MS) return;
+    plat_rlock(&g_peer_lock);
+    /* The main loop may have come back while this waited for the lock. */
+    if (!g_media_paused && (int32_t)((uint32_t)plat_time_ms() - g_input_tick_ms) >= INPUT_STALL_MS &&
+        t->state == WEBRTC_CONNECTED && t->input_ready) {
+        if (!released) diagnostic_log("INPUT", "main loop stopped for %u ms: controls released",
+                                      (unsigned)(now - g_input_tick_ms));
+        release_input(t);
+        released = true;
+        released_at = now;
+    }
     plat_runlock(&g_peer_lock);
 }
 
@@ -1566,23 +1654,9 @@ static void transport_tick(WebRtcTransport *t, NvstSignal *signal)
     if (!(pressed && since_last >= INPUT_BUTTON_INTERVAL_MS) &&
         !(changed && since_last >= INPUT_MIN_INTERVAL_MS) && since_last < INPUT_REPEAT_MS) return;
 
-    uint8_t packet[54];
     size_t size;
-    uint16_t sid = 0;
-    if (t->prefer_partial_input && t->partial_channel_requested &&
-        now_input - t->partial_channel_at >= 250) {
-        size = gfn_input_encode_gamepad_partial(packet, &state, timestamp_us,
-                                                t->partial_sequence++);
-        sid = PARTIAL_INPUT_SID;
-    } else {
-        size = gfn_input_encode_gamepad_wire(packet, &state, timestamp_us,
-                                             t->input_protocol_version);
-    }
-    /* A full controller state: if it is lost, the next one (16 ms later)
-     * says the same, so it is skipped rather than resent. Mouse clicks and
-     * keys stay reliable. */
-    if (peer_connection_datachannel_send_binary_lossy_sid(pc, (char *)packet, size, sid) >= 0)
-        t->input_reports++;
+    uint16_t sid;
+    send_gamepad(t, &state, now_input, &sid, &size);
     /* Buttons and triggers as they change; stick positions only every 10 s.
      * Build 97 logged sticks every 200 ms: most of a session's log was
      * stick noise, and a long game rolled its start out of the report. */
@@ -1725,7 +1799,8 @@ bool webrtc_transport_mouse_button(WebRtcTransport *t, bool pressed)
         (char *)packet, size, 0) >= 0;
     plat_runlock(&g_peer_lock);
     if (ok && !pressed) t->mouse_clicks++;
-    diagnostic_log("INPUT", "mouse button %s sent=%u count=%u",
+    /* A release that failed is tried again (main.c): logged once it is out. */
+    if (ok || pressed) diagnostic_log("INPUT", "mouse button %s sent=%u count=%u",
                    pressed ? "down" : "up", ok ? 1 : 0, t->mouse_clicks);
     return ok;
 }
