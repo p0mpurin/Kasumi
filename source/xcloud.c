@@ -1496,7 +1496,10 @@ static json_t *poll_exchange(const char *base, const char *token, const char *pa
             snprintf(err_out, err_size, i18n_text("Xbox stream setup: HTTP %ld"), status);
             return NULL;
         }
-        plat_sleep_ns(400000000LL);
+        if (!http_wait_ms(400)) {
+            snprintf(err_out, err_size, "%s", i18n_text("Cancelled"));
+            return NULL;
+        }
     }
     snprintf(err_out, err_size, i18n_text("Xbox stream setup timed out"));
     return NULL;

@@ -293,7 +293,11 @@ static bool request_tokens(GfnClient *client, const char *form, bool polling)
                             headers, ARRAY_SIZE(headers), form, 128 * 1024, &response);
         if ((sent && !token_status_transient(response.status)) || attempt == attempts) break;
         if (sent) http_response_free(&response);
-        plat_sleep_ns(attempt == 1 ? 500000000LL : 1500000000LL);
+        sent = false;
+        if (!http_wait_ms(attempt == 1 ? 500 : 1500)) {
+            snprintf(response.error, sizeof(response.error), "Cancelled");
+            break;
+        }
     }
     if (!sent) {
         g_token_transient = true;
@@ -2010,7 +2014,7 @@ static bool cloudmatch_stop_anywhere(const CloudBases *bases, const char *id, co
 static void cloudmatch_wait_clear(const CloudBases *bases, const char **headers, size_t header_count)
 {
     for (int check = 1; check <= 8; ++check) {
-        plat_sleep_ns(3000000000LL);
+        if (!http_wait_ms(3000)) return;
         unsigned remaining = 0;
         for (unsigned i = 0; i < bases->base_count; ++i)
             remaining += cloudmatch_list_active(bases->bases[i], headers, header_count);
@@ -2299,7 +2303,11 @@ bool gfn_start_session(GfnClient *client, const GfnGame *game)
             break;
         http_response_free(&response);
         snprintf(client->status, sizeof(client->status), i18n_text("CloudMatch HTTP retry %d/3"), attempt + 1);
-        plat_sleep_ns((s64)attempt * 2000000000LL);
+        sent = false;
+        if (!http_wait_ms((unsigned)attempt * 2000)) {
+            snprintf(response.error, sizeof(response.error), "Cancelled");
+            break;
+        }
     }
     free(body);
     if (!sent) {

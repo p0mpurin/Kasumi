@@ -29,8 +29,13 @@ void http_response_free(HttpResponse *response);
 bool http_request_art(const char *url, const char *user_agent, const char *const *headers, size_t header_count,
                       size_t max_response, HttpResponse *response);
 void http_art_cancel(void);
-/* Abort the request in flight (from any thread); cleared by the next request. */
+/* Abort the request in flight (from any thread) and refuse the ones after it,
+ * until http_cancel_clear: a job makes several requests, with pauses. */
 void http_cancel(void);
+void http_cancel_clear(void);
+bool http_cancelled(void);
+/* A pause between two requests; false as soon as they are cancelled. */
+bool http_wait_ms(unsigned ms);
 /* For the next request only: a longer total timeout (large downloads) and a
  * progress callback (bytes received, bytes expected or 0). */
 typedef void (*HttpProgress)(unsigned long long received, unsigned long long total, void *context);
