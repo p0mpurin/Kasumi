@@ -6,6 +6,7 @@
 
 #include "app_paths.h"
 #include "file_worker.h"
+#include "json_file.h"
 
 #define PREFS_PATH APP_DATA_DIR "/games.json"
 
@@ -14,9 +15,8 @@ static unsigned g_version;
 
 void game_prefs_load(void)
 {
-    json_error_t error;
     json_decref(g_prefs);
-    g_prefs = json_load_file(PREFS_PATH, 0, &error);
+    g_prefs = json_file_load(PREFS_PATH);
     if (!json_is_object(g_prefs)) {
         json_decref(g_prefs);
         g_prefs = json_object();

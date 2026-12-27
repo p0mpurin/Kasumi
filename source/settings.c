@@ -6,6 +6,7 @@
 #include "file_worker.h"
 #include "game_prefs.h"
 #include "i18n.h"
+#include "json_file.h"
 #include "platform.h"
 #include "regions.h"
 #include "stream_profile.h"
@@ -61,9 +62,9 @@ void settings_defaults(AppSettings *settings)
     settings->lid_mode = LID_PAUSE;
     settings->guide_done = false;
     settings->auto_update = true;
-    /* Kasumi's own releases are betas for now, so beta is the default
-     * channel; otherwise a beta build would never see its successor. */
-    settings->update_beta = true;
+    /* Betas are for players who choose them. A beta build starts on the beta
+     * channel, or it would never see its successor. */
+    settings->update_beta = strstr(APP_VERSION, "-beta") != NULL;
     settings->net_weak = false;
     settings->share_reports = SHARE_ASK;
     settings->share_stats = false;
@@ -97,8 +98,7 @@ static int read_int(json_t *root, const char *key, int fallback, int count)
 bool settings_load(AppSettings *settings)
 {
     settings_defaults(settings);
-    json_error_t error;
-    json_t *root = json_load_file(SETTINGS_PATH, 0, &error);
+    json_t *root = json_file_load(SETTINGS_PATH);
     if (!json_is_object(root)) {
         json_decref(root);
         return false;
@@ -243,7 +243,7 @@ bool settings_save(const AppSettings *settings)
     mkdir(APP_DATA_DIR, 0777);
     json_t *root = settings_json(settings);
     if (!root) return false;
-    const bool ok = json_dump_file(root, SETTINGS_PATH, JSON_INDENT(2)) == 0;
+    const bool ok = json_file_save(root, SETTINGS_PATH, JSON_INDENT(2));
     json_decref(root);
     return ok;
 }

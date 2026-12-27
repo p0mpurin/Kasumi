@@ -12,6 +12,7 @@
 #include "app_paths.h"
 #include "diagnostic.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "provider.h"
 #include "steam_crypto.h"
 #include "steam_remote.h"
@@ -100,8 +101,7 @@ void steam_link_typed_address(char *out, size_t size)
 
 bool steam_link_saved_pc(char *name, size_t size)
 {
-    json_error_t error;
-    json_t *root = json_load_file(SL_PATH, 0, &error);
+    json_t *root = json_file_load(SL_PATH);
     /* "hosts" (the one in use first), or the single "host" of build 126. */
     json_t *host = json_array_get(json_object_get(root, "hosts"), 0);
     if (!host) host = json_object_get(root, "host");
@@ -224,7 +224,7 @@ static void save(void)
         steam_ip_format(g.typed_ip, typed, sizeof(typed));
         json_object_set_new(root, "pc_address", json_string(typed));
     }
-    if (json_dump_file(root, SL_PATH, JSON_COMPACT) != 0) diagnostic_log("STEAM", "saving the pairing failed");
+    if (!json_file_save(root, SL_PATH, JSON_COMPACT)) diagnostic_log("STEAM", "saving the pairing failed");
     json_decref(root);
 }
 
@@ -232,8 +232,7 @@ static void load(void)
 {
     if (g.loaded) return;
     g.loaded = true;
-    json_error_t error;
-    json_t *root = json_load_file(SL_PATH, 0, &error);
+    json_t *root = json_file_load(SL_PATH);
     if (json_is_object(root)) {
         g.id.device_id = u64_of(root, "device_id");
         unhex(text_of(root, "device_secret"), g.id.secret, 32);

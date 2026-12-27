@@ -14,6 +14,7 @@
 #include "app_paths.h"
 #include "diagnostic.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "provider.h"
 #include "webrtc_transport.h"
 #include "xcloud_stream.h"
@@ -28,7 +29,8 @@
 #define XC_UA "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " \
               "Chrome/130.0.0.0 Safari/537.36"
 #define XC_LOGIN_PATH APP_DATA_DIR "/xcloud-login.json"
-#define XC_LOGIN_TMP APP_DATA_DIR "/xcloud-login.tmp"
+/* 1.3.0 and older left this behind when a save was cut off. */
+#define XC_LOGIN_OLD_TMP APP_DATA_DIR "/xcloud-login.tmp"
 #define XC_LIBRARY_PATH APP_DATA_DIR "/xcloud-library.json"
 #define XC_RESPONSE_MAX (2 * 1024 * 1024)
 /* Entitled titles are fetched in pages; the catalog names them in batches. */
@@ -42,6 +44,9 @@ static struct {
     bool has_cloud;     /* true when xCloud (xgpuweb / xgpuwebf2p) is active */
     char base[128];     /* xCloud region session service, no trailing slash */
     char region[32];
+    /* The last renewal couldn't ask about Game Pass (no answer): ask again
+     * at the next chance, though Remote Play works meanwhile. */
+    bool cloud_retry;
     char offering[16];  /* xgpuweb (Game Pass) or xgpuwebf2p (free to play) */
     char home_base[128]; /* xHome region session service, no trailing slash */
     char home_region[32];
@@ -119,8 +124,7 @@ static json_int_t integer(json_t *object, const char *key)
 
 static json_t *login_file(void)
 {
-    json_error_t error;
-    json_t *root = json_load_file(XC_LOGIN_PATH, 0, &error);
+    json_t *root = json_file_load(XC_LOGIN_PATH);
     if (json_is_object(root)) return root;
     json_decref(root);
     return NULL;
@@ -138,6 +142,7 @@ static void apply_login_json(json_t *root)
     copy_string(g.base, sizeof(g.base), root, "base");
     copy_string(g.region, sizeof(g.region), root, "region");
     copy_string(g.offering, sizeof(g.offering), root, "offering");
+    g.cloud_retry = json_is_true(json_object_get(root, "cloud_retry"));
     copy_string(g.home_base, sizeof(g.home_base), root, "home_base");
     copy_string(g.home_region, sizeof(g.home_region), root, "home_region");
     copy_string(g.home_token, sizeof(g.home_token), root, "home_token");
@@ -190,15 +195,11 @@ static bool login_save(const GfnClient *c)
             json_array_append_new(regions, json_pack("{s:s,s:s}", "name", g.home_region_names[k], "base",
                                                      g.home_region_bases[k]));
         json_object_set_new(root, "home_regions", regions);
+        json_object_set_new(root, "cloud_retry", json_boolean(g.cloud_retry));
     }
     if (!root) return false;
     plat_lock(&g_login_lock);
-    bool ok = json_dump_file(root, XC_LOGIN_TMP, JSON_COMPACT) == 0;
-    if (ok) {
-        remove(XC_LOGIN_PATH);
-        ok = rename(XC_LOGIN_TMP, XC_LOGIN_PATH) == 0;
-    }
-    if (!ok) remove(XC_LOGIN_TMP);
+    const bool ok = json_file_save(root, XC_LOGIN_PATH, JSON_COMPACT);
     plat_unlock(&g_login_lock);
     json_decref(root);
     return ok;
@@ -246,8 +247,8 @@ bool xcloud_login_saved(void)
 void xcloud_sign_out(void)
 {
     plat_lock(&g_login_lock);
-    remove(XC_LOGIN_PATH);
-    remove(XC_LOGIN_TMP);
+    json_file_remove(XC_LOGIN_PATH);
+    remove(XC_LOGIN_OLD_TMP);
     remove(XC_LIBRARY_PATH);
     plat_unlock(&g_login_lock);
     xbox_consoles_clear();
@@ -419,10 +420,15 @@ static bool ensure_web_xsts(GfnClient *c)
     return true;
 }
 
+/* The last login_offering got no real answer (Wi-Fi, a service hiccup),
+ * which says nothing about what the account may play. */
+static bool g_offering_unanswered;
+
 static bool login_offering(GfnClient *c, const char *xsts, const char *offering, char *token_out, size_t token_size,
                            int64_t *expires_out, char *base_out, size_t base_size, char *region_out,
                            size_t region_size, bool keep_all)
 {
+    g_offering_unanswered = false;
     json_t *request = json_pack("{s:s,s:s}", "token", xsts, "offeringId", offering);
     char *text = request ? json_dumps(request, JSON_COMPACT) : NULL;
     json_decref(request);
@@ -436,6 +442,7 @@ static bool login_offering(GfnClient *c, const char *xsts, const char *offering,
     HttpResponse r;
     const bool sent = http_request("POST", url, XC_UA, headers, ARRAY_SIZE(headers), text, 512 * 1024, &r);
     free(text);
+    g_offering_unanswered = !sent || r.status == 408 || r.status == 429 || r.status >= 500;
     if (!sent) {
         diagnostic_log("XCLOUD", "streaming login %s net error: %.80s", offering, r.error);
         snprintf(c->status, sizeof(c->status), i18n_text("Can't reach Xbox Cloud Gaming (%.80s)"), r.error);
@@ -525,16 +532,35 @@ static bool streaming_token(GfnClient *c)
     }
 
     static const char *const offerings[] = { "xgpuweb", "xgpuwebf2p" };
-    bool cloud_ok = false;
+    bool cloud_ok = false, unanswered = false;
+    /* Free to play is for accounts Microsoft refuses Game Pass. Without an
+     * answer about Game Pass, asking for it anyway shrank the library to the
+     * free games until the next renewal. */
+    const bool free_account = !strcmp(g.offering, "xgpuwebf2p");
     for (size_t i = 0; i < ARRAY_SIZE(offerings); ++i) {
-        if (login_offering(c, xsts, offerings[i], c->access_token, sizeof(c->access_token), &c->token_expires_at,
-                           g.base, sizeof(g.base), g.region, sizeof(g.region), false)) {
+        for (int attempt = 1; !cloud_ok; ++attempt) {
+            cloud_ok = login_offering(c, xsts, offerings[i], c->access_token, sizeof(c->access_token),
+                                      &c->token_expires_at, g.base, sizeof(g.base), g.region, sizeof(g.region),
+                                      false);
+            if (cloud_ok || !g_offering_unanswered || attempt == 2 || !http_wait_ms(1000)) break;
+        }
+        if (cloud_ok) {
             snprintf(g.offering, sizeof(g.offering), "%s", offerings[i]);
-            cloud_ok = true;
             break;
+        }
+        if (g_offering_unanswered) {
+            unanswered = true;
+            if (!free_account) {
+                diagnostic_log("XCLOUD", "no answer about Game Pass: not trying free to play");
+                break;
+            }
         }
     }
     cloud_ok = cloud_ok || had_cloud;
+    g.cloud_retry = !cloud_ok && unanswered;
+    /* Nothing to sign in with, but no refusal either: the status says the
+     * service can't be reached, and what was known stays. */
+    if (!cloud_ok && !home_ok && unanswered) return false;
     g.has_cloud = cloud_ok;
     if (!cloud_ok) {
         g.base[0] = g.region[0] = g.offering[0] = '\0';
@@ -665,7 +691,7 @@ bool xcloud_keep_login(GfnClient *c)
     const int64_t now = (int64_t)time(NULL);
     const bool cloud_ok = g.has_cloud && c->access_token[0] && g.base[0] && now + 600 < c->token_expires_at;
     const bool home_ok = g.home_token[0] && g.home_base[0] && now + 600 < g.home_token_expires_at;
-    if (g.home_session ? home_ok : (home_ok && (cloud_ok || !g.has_cloud))) return true;
+    if (g.home_session ? home_ok : (home_ok && (cloud_ok || (!g.has_cloud && !g.cloud_retry)))) return true;
     if (!g.home_session && cloud_ok && g.home_checked) return true;
     if (!streaming_token(c)) {
         /* A passing failure keeps the token while it lasts. */
@@ -1500,7 +1526,10 @@ static json_t *poll_exchange(const char *base, const char *token, const char *pa
             snprintf(err_out, err_size, i18n_text("Xbox stream setup: HTTP %ld"), status);
             return NULL;
         }
-        plat_sleep_ns(400000000LL);
+        if (!http_wait_ms(400)) {
+            snprintf(err_out, err_size, "%s", i18n_text("Cancelled"));
+            return NULL;
+        }
     }
     snprintf(err_out, err_size, i18n_text("Xbox stream setup timed out"));
     return NULL;

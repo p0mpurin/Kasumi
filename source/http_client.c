@@ -118,6 +118,15 @@ static HttpProgress g_next_progress;
 static void *g_next_context;
 
 void http_cancel(void) { g_cancel = true; }
+void http_cancel_clear(void) { g_cancel = false; }
+bool http_cancelled(void) { return g_cancel; }
+
+bool http_wait_ms(unsigned ms)
+{
+    const u64 until = plat_time_ms() + ms;
+    while (!g_cancel && plat_time_ms() < until) plat_sleep_ns(50000000LL);
+    return !g_cancel;
+}
 
 /* All sockets share one IPC session with the soc service, so a call that
  * waits blocks every other thread's socket calls behind it. curl waiting in
@@ -256,6 +265,12 @@ bool http_request(const char *method, const char *url, const char *user_agent,
     g_next_timeout = 0;
     g_next_progress = NULL;
     g_next_context = NULL;
+    if (g_cancel) {
+        memset(response, 0, sizeof(*response));
+        response->curl_code = (int)CURLE_ABORTED_BY_CALLBACK;
+        snprintf(response->error, sizeof(response->error), "Cancelled");
+        return false;
+    }
     return perform(&g_http, &g_cancel, timeout, progress, context, method, url, user_agent, headers, header_count,
                    body, max_response, response);
 }
@@ -263,6 +278,7 @@ bool http_request(const char *method, const char *url, const char *user_agent,
 bool http_request_art(const char *url, const char *user_agent, const char *const *headers, size_t header_count,
                       size_t max_response, HttpResponse *response)
 {
+    g_art_cancel = false;
     return perform(&g_art_http, &g_art_cancel, 20, NULL, NULL, "GET", url, user_agent, headers, header_count,
                    NULL, max_response, response);
 }
@@ -293,7 +309,6 @@ static bool perform(CURL **handle, volatile bool *cancel, long timeout, HttpProg
     }
 
     BodyBuffer buffer = {.limit = max_response};
-    *cancel = false;
     TransferHook hook = { cancel, progress, context };
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, transfer_progress);
