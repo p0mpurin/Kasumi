@@ -1,0 +1,10 @@
+{
+  "name": "kasumi-readme-art",
+  "private": true,
+  "description": "Renders the images on Kasumi's GitHub page",
+  "scripts": { "render": "node render.js" },
+  "dependencies": {
+    "@fontsource/montserrat": "^5.0.0",
+    "playwright": "*"
+  }
+}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Kasumi README art</title>
+<style>
+@font-face { font-family: Mont; font-weight: 500; src: url(node_modules/@fontsource/montserrat/files/montserrat-latin-500-normal.woff2); }
+@font-face { font-family: Mont; font-weight: 600; src: url(node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2); }
+:root { --ink: #060908; --washi: #eeeae2; --dim: #a5b3ac; --seiji: #7ebea5; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; background: transparent; color: var(--washi); font: 500 20px/1.4 Mont; }
+[data-out] { position: relative; overflow: hidden; margin-bottom: 40px; background: var(--ink); border-radius: 20px; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.shade { position: absolute; inset: 0; } /* keeps text readable over bright artwork */
+
+/* Wordmark */
+.mark { position: absolute; left: 80px; }
+.seal { width: 104px; margin-left: -9px; display: block; filter: url(#key); }
+.word { font-weight: 500; font-size: 74px; letter-spacing: .2em; line-height: 1; margin: 30px 0 22px -4px; }
+.tag { font-size: 27px; line-height: 1.4; color: var(--washi); }
+.names { margin-top: 20px; color: #b9e4d2; font-weight: 600; font-size: 20px; }
+
+/* New 3DS, seen from the front. --u is one CSS pixel at full size. */
+.ds { --u: 1px; position: absolute; width: calc(500 * var(--u)); filter: drop-shadow(0 18px 22px #000a); }
+.ds .lid, .ds .base { position: relative; width: 100%; height: calc(262 * var(--u));
+  background: linear-gradient(160deg, #2b3231, #171b1b 45%, #101313); box-shadow: inset 0 0 0 1px #48524f, inset 0 2px 1px #6b7a7555; }
+.ds .lid { border-radius: calc(30 * var(--u)) calc(30 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)); }
+.ds .base { border-radius: calc(8 * var(--u)) calc(8 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u)); }
+.ds .hinge { height: calc(18 * var(--u)); margin: 0 calc(16 * var(--u)); background: linear-gradient(#0a0c0c, #2a3130 45%, #0c0e0e); }
+.ds .scr { position: absolute; overflow: hidden; background: #000; box-shadow: 0 0 0 calc(9 * var(--u)) #050606, 0 0 calc(50 * var(--u)) #7ebea52e; }
+.ds .lid .scr { left: calc(70 * var(--u)); top: calc(24 * var(--u)); width: calc(360 * var(--u)); height: calc(216 * var(--u)); }
+.ds .base .scr { left: calc(106 * var(--u)); top: calc(16 * var(--u)); width: calc(288 * var(--u)); height: calc(216 * var(--u)); }
+/* A screenshot is both screens in one 800x968 image: 480 rows, a gap of 8, 480 rows. */
+.ds .scr img { position: absolute; width: calc(360 * var(--u)); display: block; }
+.ds .lid .scr img { left: 0; top: 0; }
+.ds .base .scr img { left: calc(-36 * var(--u)); top: calc(-219.6 * var(--u)); }
+.ds i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #3e4745, #1b2020 70%); box-shadow: 0 0 0 1px #070909, 0 1px 0 1px #465250; }
+.ds .p { position: absolute; background: #232928; border-radius: calc(3 * var(--u)); box-shadow: 0 0 0 1px #070909; }
+.ds b { position: absolute; border-radius: 50%; background: #050606; box-shadow: 0 0 0 1px #333b39; }
+
+/* Service cards */
+.cards { display: flex; gap: 20px; }
+.svc { width: 420px; height: 260px; border-radius: 16px; flex: none; }
+.svc .t { position: absolute; left: 26px; right: 16px; bottom: 22px; }
+.svc h3 { font-weight: 600; font-size: 28px; line-height: 1.25; }
+.svc p { font-size: 19px; color: #c3cec8; }
+
+/* Feature tiles: the icons are drawn small, so they are brought closer */
+.tile { width: 420px; height: 210px; border-radius: 16px; flex: none; }
+.tile .bg { transform: scale(1.4); }
+
+/* How it works: the names sit beside the three dots in the painting */
+.how { height: 400px; }
+.how .src { position: absolute; left: 130px; font-weight: 600; font-size: 22px; line-height: 1.2; text-shadow: 0 0 10px #000, 0 0 4px #000, 0 0 2px #000; }
+.how .src span { display: block; font-weight: 500; font-size: 17px; color: #d5ddd8; }
+.how svg { position: absolute; inset: 0; }
+.how .lab { position: absolute; left: 500px; width: 330px; text-align: center; font-weight: 600; font-size: 22px; }
+</style>
+<body>
+
+<template id="ds">
+  <div class="lid"><b style="left:49.2%;top:3%;width:1.6%;height:3%"></b><div class="scr"><img></div></div>
+  <div class="hinge"></div>
+  <div class="base">
+    <div class="scr"><img></div>
+    <i style="left:5%;top:14%;width:11.6%;height:22.1%"></i>
+    <div class="p" style="left:9%;top:47%;width:3.8%;height:21%"></div>
+    <div class="p" style="left:5.4%;top:54%;width:11%;height:7.2%"></div>
+    <i style="left:81.6%;top:8%;width:3.6%;height:6.9%"></i>
+    <i style="left:87.9%;top:15%;width:5%;height:9.5%"></i>
+    <i style="left:83.2%;top:24%;width:5%;height:9.5%"></i>
+    <i style="left:92.6%;top:24%;width:5%;height:9.5%"></i>
+    <i style="left:87.9%;top:33%;width:5%;height:9.5%"></i>
+    <i style="left:84%;top:56%;width:3%;height:5.7%"></i>
+    <i style="left:84%;top:67%;width:3%;height:5.7%"></i>
+    <div class="p" style="left:47%;top:92.5%;width:6%;height:4.6%"></div>
+  </div>
+</template>
+
+<div data-out="readme-header" style="height:560px">
+  <img class="bg" src="art/readme-header.webp">
+  <div class="mark" style="top:104px">
+    <img class="seal" src="../../docs/assets/home-icon.png">
+    <div class="word">KASUMI</div>
+    <div class="tag">Your PC and console games,<br>streamed to a New 3DS.</div>
+    <div class="names">GeForce NOW, Xbox and Steam Link</div>
+  </div>
+  <div class="ds" data-shot="shelf" style="--u:.9px;left:768px;top:36px"></div>
+</div>
+
+<div data-out="social-preview" style="height:640px;border-radius:0">
+  <img class="bg" src="art/social-preview.png">
+  <div class="shade" style="background:linear-gradient(90deg,#040a09d9 24%,#040a0900 45%)"></div>
+  <div class="mark" style="top:136px">
+    <img class="seal" src="../../docs/assets/home-icon.png">
+    <div class="word">KASUMI</div>
+    <div class="tag" style="font-size:30px">Your PC and console games,<br>streamed to a New 3DS.</div>
+    <div class="names" style="font-size:23px">GeForce NOW, Xbox and Steam Link</div>
+  </div>
+  <div class="ds" data-shot="shelf" style="--u:.94px;left:752px;top:65px"></div>
+</div>
+
+<div class="cards">
+  <div class="svc" data-out="service-geforce-now"><img class="bg" src="art/service-geforce-now.webp"><div class="t"><h3>GeForce NOW</h3><p>PC games from NVIDIA's servers</p></div></div>
+  <div class="svc" data-out="service-xbox"><img class="bg" src="art/service-xbox.webp"><div class="t"><h3>Xbox</h3><p>Game Pass, or your own console</p></div></div>
+  <div class="svc" data-out="service-steam-link"><img class="bg" src="art/service-steam-link.webp"><div class="t"><h3>Steam Link</h3><p>Games from your own PC</p></div></div>
+</div>
+
+<div class="cards">
+  <div class="tile" data-out="tile-controls"><img class="bg" src="art/tile-controls.webp"></div>
+  <div class="tile" data-out="tile-zoom"><img class="bg" src="art/tile-zoom.webp"></div>
+  <div class="tile" data-out="tile-connection"><img class="bg" src="art/tile-connection.webp"></div>
+</div>
+
+<div class="how" data-out="how-it-works">
+  <img class="bg" src="art/how-it-works.webp">
+  <div class="shade" style="background:radial-gradient(ellipse 170px 130px at 265px 200px,#030605b8 40%,#03060500)"></div>
+  <div class="src" style="top:107px">GeForce NOW<span>NVIDIA's servers</span></div>
+  <div class="src" style="top:176px">Xbox<span>Microsoft, or your console</span></div>
+  <div class="src" style="top:243px">Steam Link<span>your own PC</span></div>
+  <svg viewBox="0 0 1280 400" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M500 146H830M820 137l10 9-10 9" stroke="#7ebea5"/>
+    <path d="M830 276H500M510 267l-10 9 10 9" stroke="#eeeae2"/>
+  </svg>
+  <div class="lab" style="top:102px">Video and sound</div>
+  <div class="lab" style="top:290px">Your buttons</div>
+  <div class="ds" data-shot="in-game" style="--u:.64px;left:892px;top:26px"></div>
+</div>
+
+<script>
+for (const d of document.querySelectorAll('.ds')) {
+  d.append(document.getElementById('ds').content.cloneNode(true));
+  for (const i of d.querySelectorAll('img')) i.src = `../../docs/screenshots/${d.dataset.shot}.png`;
+}
+</script>
+<!-- The seal is home-icon.png with its black turned transparent. -->
+<svg width="0" height="0"><filter id="key" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 .494  0 0 0 0 .745  0 0 0 0 .647  0 1.7 0 0 -.25"/></filter></svg>
+</body>
+</html>
