@@ -1,283 +1,166 @@
 <p align="center">
-  <img src="docs/assets/readme-header.webp" alt="Kasumi: your PC and console games, streamed to a New 3DS" width="100%">
+  <img src="docs/assets/kasumi-blue.png" width="100%" alt="Kasumi for New 3DS and PS Vita">
 </p>
 
 <p align="center">
-  <b>Play GeForce NOW, Xbox and your own PC's Steam games on the New Nintendo 3DS.</b><br>
-  A free, unofficial homebrew app. Also on PS Vita, as an early release.
+  <strong>Stream games from the cloud, your Xbox or your PC to your handheld.</strong><br>
+  Free, open-source homebrew for the New Nintendo 3DS family, with an early release for PS Vita and PS TV.
 </p>
 
 <p align="center">
-  <a href="https://github.com/p0mpurin/Kasumi/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/p0mpurin/Kasumi?label=release&color=7EBEA5&style=flat-square"></a>
-  <a href="https://github.com/p0mpurin/Kasumi/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/p0mpurin/Kasumi/total?color=7EBEA5&style=flat-square"></a>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-New%203DS%20%7C%20New%202DS%20XL%20%7C%20PS%20Vita-7EBEA5?style=flat-square">
-  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-7EBEA5?style=flat-square"></a>
-  <a href="https://discord.gg/K9Jy3t7YHE"><img alt="Discord" src="https://img.shields.io/badge/discord-join%20the%20chat-7EBEA5?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://ko-fi.com/p0mpurin"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/ko--fi-support%20Kasumi-7EBEA5?style=flat-square&logo=ko-fi&logoColor=white"></a>
+  <a href="https://github.com/p0mpurin/Kasumi/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/p0mpurin/Kasumi?label=Download&amp;style=for-the-badge&amp;labelColor=0B1C38&amp;color=295A9A"></a>
+  <a href="https://discord.gg/K9Jy3t7YHE"><img alt="Join the Kasumi Discord" src="https://img.shields.io/badge/Discord-Join-295A9A?style=for-the-badge&amp;labelColor=0B1C38&amp;logo=discord&amp;logoColor=white"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/p0mpurin/Kasumi/releases/latest"><b>Download</b></a> ·
-  <a href="#install">Install</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="docs/CONTROLS.md">Controls</a> ·
-  <a href="docs/FAQ.md">FAQ</a> ·
-  <a href="https://discord.gg/K9Jy3t7YHE">Discord</a>
+  <a href="#install">Install</a> &nbsp; · &nbsp;
+  <a href="#getting-started">First launch</a> &nbsp; · &nbsp;
+  <a href="docs/CONTROLS.md">Controls</a> &nbsp; · &nbsp;
+  <a href="docs/FAQ.md">FAQ</a> &nbsp; · &nbsp;
+  <a href="https://www.youtube.com/watch?v=mM7W9iZ7E_Q">Watch gameplay ↗</a>
 </p>
-
----
 
 ## Three ways to play
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <img src="docs/assets/service-geforce-now.webp" width="100%" alt="GeForce NOW: PC games from NVIDIA's servers"><br>
-      Your Steam, Epic and other PC games, running on NVIDIA's servers.
-      <b>No PC needed</b>, and the free tier works.
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/service-xbox.webp" width="100%" alt="Xbox: Game Pass, or your own console"><br>
-      Game Pass and free-to-play games from the cloud <i>(beta)</i>, or
-      <b>Remote Play from your own Xbox</b> <i>(new)</i>, no Game Pass needed.
-    </td>
-    <td width="33%" valign="top">
-      <img src="docs/assets/service-steam-link.webp" width="100%" alt="Steam Link: games from your own PC"><br>
-      Anything Steam on <b>your own PC</b> can run, over your home Wi-Fi. Pair
-      once with a code, nothing else to install.
-    </td>
-  </tr>
-</table>
-
-<p align="center">
-  <img src="docs/assets/how-it-works.webp" width="100%" alt="The games run on NVIDIA's servers, Microsoft's servers, your Xbox or your PC. Video and sound go to the 3DS, and your buttons go back.">
-</p>
-
-**Kasumi** (霞) means "mist". It is not affiliated with NVIDIA, Microsoft,
-Valve, Nintendo or the OpenNOW project.
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=mM7W9iZ7E_Q"><img src="https://img.youtube.com/vi/mM7W9iZ7E_Q/hqdefault.jpg" width="480" alt="Kasumi showcase video: GeForce NOW on the New 3DS"></a><br>
-  <sub>▶ Watch the showcase on YouTube</sub>
-</p>
-
-## Features
-
-<table>
-  <tr>
-    <td align="center" width="33%" valign="top">
-      <img src="docs/assets/tile-controls.webp" width="100%" alt=""><br>
-      <b>Plays like a controller</b><br>
-      PlayStation-style layout, touch L3 / R3 / PS, gyro aiming, and custom
-      button mapping per game.
-    </td>
-    <td align="center" width="33%" valign="top">
-      <img src="docs/assets/tile-zoom.webp" width="100%" alt=""><br>
-      <b>Readable on a small screen</b><br>
-      The top screen's 800-pixel mode, zoom zones saved per game, and a
-      magnifier on the lower screen.
-    </td>
-    <td align="center" width="33%" valign="top">
-      <img src="docs/assets/tile-connection.webp" width="100%" alt=""><br>
-      <b>Tuned for 3DS Wi-Fi</b><br>
-      Hardware video decoding, smooth frame pacing, and a connection check that
-      suggests a bitrate.
-    </td>
-  </tr>
-</table>
-
-**Your games**
-- A shelf of covers with All, Favourites and Recent tabs, saved on the SD card
-  so it opens instantly. *Continue* restarts your last game in one press.
-- Bitrate, gyro, layout and button mapping can be set for one game only.
-
-**While you play**
-- Hold START + SELECT for screenshots, zoom, gyro, sound and disconnect.
-- A remote keyboard and touchpad for launchers, sign-in screens and chat, and
-  voice chat through the console's microphone.
-- Closed the lid or lost Wi-Fi? Kasumi reconnects to the same game.
-
-**GeForce NOW**
-- Shows your place in the queue with a wait estimate. Close the lid while you
-  wait: a chime and the notification light tell you when it's ready.
-- Picks the fastest server for your Wi-Fi, and works with GeForce NOW Alliance
-  partners in countries where they run the service.
-
-**Xbox**
-- In the Xbox library, press Y to see your own consoles. One in standby wakes
-  up by itself. Turn on **Settings > Devices & connections > Remote features**
-  on the Xbox first. Away from home, its router needs UPnP or UDP port 9002
-  forwarded. Remote Play was written by [lucahttp](https://github.com/lucahttp).
-
-**Steam Link**
-- Play Big Picture, your desktop, recent games and non-Steam games. Up to four
-  PCs can be paired.
-- For point-and-click games, the lower screen can show the game so you tap
-  where to click.
-
-**The app itself**
-- Eleven colour themes, a short first-run tour, and updates installed from
-  inside Kasumi with the release notes on screen.
-
-## Screenshots
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/hub.png" width="260" alt="The game hub with the Steam Link card"><br>The game hub</td>
-    <td align="center"><img src="docs/screenshots/shelf.png" width="260" alt="Steam games on the cover shelf"><br>Your games on a shelf</td>
-    <td align="center"><img src="docs/screenshots/game-page.png" width="260" alt="A game's page"><br>A game's page</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/in-game.png" width="260" alt="Genshin Impact streaming with stats"><br>Playing, with live stats</td>
-    <td align="center"><img src="docs/screenshots/stream-menu.png" width="260" alt="Stream menu"><br>Stream menu</td>
-    <td align="center"><img src="docs/screenshots/zoom-zone.png" width="260" alt="Zoom zone"><br>Zoom zones for small text</td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/settings.png" width="260" alt="Settings"><br>Settings</td>
-    <td align="center"><img src="docs/screenshots/keyboard.png" width="260" alt="Remote keyboard"><br>Remote keyboard</td>
-    <td align="center"><img src="docs/screenshots/queue.png" width="260" alt="Waiting in the queue"><br>Waiting in the queue</td>
-  </tr>
-</table>
-
-## Requirements
-
-- A **New** Nintendo 3DS, New 3DS XL or New 2DS XL (the original 3DS lacks the
-  video decoder).
-- Custom firmware ([Luma3DS](https://3ds.hacks.guide/)) to install homebrew.
-- At least one of:
-  - a **GeForce NOW** account, from NVIDIA or a GeForce NOW Alliance partner
-    (the free tier works, with a queue and one-hour sessions);
-  - a **Microsoft account** for Xbox Cloud Gaming (most games need Game Pass
-    Ultimate; free-to-play games like Fortnite don't), or for Remote Play from
-    your own Xbox (no Game Pass needed);
-  - a **Windows, Mac or Linux PC running Steam** on the same Wi-Fi, for Steam
-    Link (Remote Play on, in Steam's settings).
-- 2.4 GHz Wi-Fi with a good signal (3 bars is best).
-
-**PS Vita (early release):** any PS Vita or PS TV with HENkaku/Ensō. The same
-accounts work. The Vita build is new and still being tested: see below.
+| Service | Where your game runs | What you need |
+| :--- | :--- | :--- |
+| **GeForce NOW** | NVIDIA’s servers | An NVIDIA or Alliance partner account and a supported game. The free tier works. |
+| **Xbox** | Xbox Cloud Gaming (beta) or your own Xbox | A Microsoft account. Most cloud games require Game Pass. Remote Play from your console works without it. |
+| **Steam Link** | Your Windows, Mac or Linux PC | Steam running on your home network with Remote Play enabled. You can also stream non-Steam games and your desktop. |
 
 ## Install
 
-<img src="docs/assets/install-qr.png" width="160" align="right" alt="QR code for Kasumi.cia">
+<img src="docs/assets/install-qr.png" width="148" align="right" alt="Scan in FBI to install the latest Kasumi CIA on New 3DS">
 
-**Quickest:** open **FBI** on the 3DS, choose **Remote Install > Scan QR
-Code**, and scan the code on the right. FBI downloads and installs the
-latest Kasumi.cia directly.
+**New 3DS · New 3DS XL · New 2DS XL**
 
-Or download `Kasumi.cia` from the
-[Releases](https://github.com/p0mpurin/Kasumi/releases) page and install it
-with FBI, or copy `Kasumi.3dsx` to `sdmc:/3ds/` and start it from the
-Homebrew Launcher.
+With [Luma3DS](https://3ds.hacks.guide/) installed, open **FBI → Remote Install → Scan QR Code** and scan the code here to install Kasumi.
 
-After that, Kasumi updates itself: **Settings > Updates** shows what's new
-and installs the latest release in place (it checks automatically, only in
-the menus). Your login, library and settings are kept. Every download is
-checked against the release's SHA256SUMS before anything is installed.
+Prefer a file? Get [Kasumi.cia](https://github.com/p0mpurin/Kasumi/releases/latest/download/Kasumi.cia) for FBI, or put [Kasumi.3dsx](https://github.com/p0mpurin/Kasumi/releases/latest/download/Kasumi.3dsx) in `sdmc:/3ds/` and open it with the Homebrew Launcher.
 
-**PS Vita (early release):** install `Kasumi.vpk` from the Releases page with
-VitaShell. It's still being tested: if something doesn't work, send a report
-code from Settings. Kasumi keeps its files in `ux0:data/kasumi`. The game fills the
-screen; open the stream menu to see the controls panel. The rear touchpad's
-corners are L2 / R2 (top) and L3 / R3 (bottom). For now updates are
-downloaded to `ux0:data/kasumi/Kasumi.vpk` for you to install with
-VitaShell, and HOME Menu shortcuts and the HOME Menu theme are 3DS-only.
+The original 3DS, 3DS XL and 2DS lack the required hardware video decoder. For a stable stream, use a strong 2.4 GHz Wi-Fi connection.
+
+<br clear="right">
+
+**PS Vita · PS TV** &nbsp; <sub>EARLY RELEASE</sub>
+
+On a system with HENkaku or Ensō, install `Kasumi.vpk` from [Releases](https://github.com/p0mpurin/Kasumi/releases) with VitaShell. Kasumi stores its files in `ux0:data/kasumi`.
+
+<details>
+<summary><b>Updates and platform differences</b></summary>
+
+On 3DS, **Settings → Updates** shows release notes and installs updates in place. Kasumi checks automatically while you’re in the menus and verifies downloads against the release’s SHA256SUMS. Your login, library and settings carry over.
+
+On Vita, install the downloaded `ux0:data/kasumi/Kasumi.vpk` with VitaShell. The game fills the screen. Open the stream menu to see the controls panel. The top corners of the rear touchpad act as L2 and R2, and the bottom corners act as L3 and R3. HOME Menu shortcuts and themes are exclusive to 3DS.
+
+</details>
 
 ## Getting started
 
-1. Open Kasumi and follow the short tour: it sets your language, Japanese
-   labels, button layout and button names. Then pick a service on the hub. Only
-   the service you pick asks you to sign in.
-2. Press **A** on its card to set it up. No password is ever typed on the 3DS:
-   - **GeForce NOW** and **Xbox**: open the web address shown on your phone
-     or computer and enter the code. Most GeForce NOW accounts are NVIDIA's
-     (the default); if you bought it from a local partner, first pick it in
-     **Settings > Account > GeForce NOW provider**.
-   - **Steam Link**: start Steam on your PC. Kasumi finds it on your Wi-Fi and
-     shows a code; type it into the window Steam opens on the PC. If it isn't
-     found, press **X** and type the PC's address instead.
-3. Your games appear on the shelf. Press **A** on one to open it, then **A**
-   again to play. **B** goes back to the hub, where the other services wait.
-4. During play, hold **START + SELECT** for the stream menu. Every button is listed in
-   [Controls and tips](docs/CONTROLS.md).
+Follow the first-run tour to choose your language and button layout. Pick a service on the hub and press **A** on 3DS. You only need to set up the service you use.
+
+- **GeForce NOW** — If you use an Alliance partner, select it under **Settings → Account → GeForce NOW provider** first. On your phone or computer, visit the address Kasumi displays and enter the code.
+- **Xbox** — Enter the code on Microsoft’s sign-in page using your phone or computer. For Remote Play, enable **Settings → Devices & connections → Remote features** on your Xbox, then press **Y** in Kasumi’s Xbox library to find your console.
+- **Steam Link** — Start Steam on your PC and enter Kasumi’s pairing code in the window Steam opens. If discovery fails, press **X** and enter the PC’s address.
+
+On 3DS, press **A** to open a game and **A** again to play. Press **B** to return to the hub. During a stream, hold **START + SELECT** for screenshots, zoom, gyro, audio and disconnect options.
+
+## Screenshots
+
+<p align="center">
+  <a href="docs/screenshots/shelf.png"><img src="docs/screenshots/shelf.png" width="31%" alt="Steam library on the cover shelf"></a>
+  &nbsp;
+  <a href="docs/screenshots/in-game.png"><img src="docs/screenshots/in-game.png" width="31%" alt="Genshin Impact streaming with live stats"></a>
+  &nbsp;
+  <a href="docs/screenshots/stream-menu.png"><img src="docs/screenshots/stream-menu.png" width="31%" alt="Stream menu and touch controls"></a>
+</p>
+
+<details>
+<summary>Explore the hub, game page, zoom, settings, keyboard and queue</summary>
+
+<p align="center">
+  <a href="docs/screenshots/hub.png"><img src="docs/screenshots/hub.png" width="31%" alt="Service hub"></a>
+  <a href="docs/screenshots/game-page.png"><img src="docs/screenshots/game-page.png" width="31%" alt="Game details"></a>
+  <a href="docs/screenshots/zoom-zone.png"><img src="docs/screenshots/zoom-zone.png" width="31%" alt="Saved zoom zone"></a>
+</p>
+<p align="center">
+  <a href="docs/screenshots/settings.png"><img src="docs/screenshots/settings.png" width="31%" alt="Settings"></a>
+  <a href="docs/screenshots/keyboard.png"><img src="docs/screenshots/keyboard.png" width="31%" alt="Remote keyboard"></a>
+  <a href="docs/screenshots/queue.png"><img src="docs/screenshots/queue.png" width="31%" alt="GeForce NOW queue"></a>
+</p>
+
+</details>
+
+## Features
+
+**Make small text readable.** Use the 800-pixel top-screen mode, save zoom zones for each game or keep a magnifier on the lower screen. In Steam Link, you can mirror the game on the touch screen and tap where you want to click.
+
+**Set up each game once.** Save button mappings, layout, gyro sensitivity and bitrate per game. Browse your cached covers in All, Favourites or Recent, or use **Continue** to reopen your last game. Kasumi also includes eleven colour themes.
+
+**Use both screens.** The lower screen adds a touchpad, keyboard and extra controller buttons, including L3 and R3. Use gyro to aim and the built-in microphone for voice chat. See [Controls and tips](docs/CONTROLS.md) for the full layout.
+
+**Keep your place.** GeForce NOW shows a queue estimate and can alert you with a chime and notification light while the lid is closed. Kasumi checks your connection, suggests a bitrate, picks a fast server and tries to reconnect if Wi-Fi drops.
 
 ## FAQ
 
-**Can you cloud game on a 3DS without a PC?**
-Yes. With GeForce NOW or Xbox Cloud Gaming, a New 3DS streams straight from the
-cloud. You only need the console, Wi-Fi and an account.
+<details>
+<summary><b>Can I play without a gaming PC or a subscription?</b></summary>
 
-**Does it work on an original 3DS or 2DS, or in an emulator?**
-No. Kasumi needs the hardware video decoder that only the "New" models have.
+GeForce NOW and Xbox Cloud Gaming stream directly to your handheld. GeForce NOW’s free tier has a queue and a one-hour session limit. Some Xbox cloud games, including Fortnite, work without Game Pass. You can also use Remote Play with your own Xbox.
 
-**Do I need to pay for GeForce NOW?**
-No. The free tier works, with a queue before each session and a one-hour limit.
+</details>
 
-**How is the latency?**
-In testing the network round trip was around 60-80 ms, plus one or two frames.
-It suits adventure, RPG and most action games better than competitive shooters.
+<details>
+<summary><b>How much delay should I expect?</b></summary>
 
-**Is my account safe?**
-You sign in on NVIDIA's or Microsoft's own page, on your phone or PC, so Kasumi
-never sees your password. It is still an unofficial client, so use it at your own
-discretion.
+In testing, network round trips took around 60–80 ms, plus one or two frames of additional delay. Adventure games and RPGs tend to feel better than competitive shooters. Kasumi uses hardware video decoding and frame pacing on 3DS. Emulators are unsupported.
 
-**Something isn't working?** The [full FAQ](docs/FAQ.md) covers launch errors,
-an empty library, PCs that aren't found, controller problems and more.
+</details>
+
+<details>
+<summary><b>Can I wake my Xbox or pair more than one PC?</b></summary>
+
+Kasumi can wake an Xbox in standby. Away from home, the Xbox router needs UPnP or UDP port 9002 forwarded. Steam Link remembers up to four paired PCs and supports Big Picture, recent games and desktop streaming.
+
+</details>
+
+[Read the full FAQ](docs/FAQ.md) for launch errors, empty libraries, controller problems and connection help.
 
 ## Privacy
 
-Kasumi only talks to the services you set up, GitHub for updates, and its own
-report service if you allow it. Reports and performance stats are **opt-in**.
+Sign in on NVIDIA’s or Microsoft’s own page using your phone or computer. Kasumi never needs your account password. Diagnostic reports and performance stats are opt-in. [Read the privacy guide](docs/PRIVACY.md) for details on storage, network requests and retention.
 
-Never share `gfn-session.json`, `xcloud-login.json` or `steam-link.json` from
-`sdmc:/3ds/kasumi/`: they let others use your accounts or stream from your PC.
-The diagnostic logs leave logins out and are safe to attach to bug reports.
-
-[Read exactly what is sent, stored and kept](docs/PRIVACY.md).
+**Keep your login files private.** Never share `gfn-session.json`, `xcloud-login.json` or `steam-link.json` from `sdmc:/3ds/kasumi/`. They can grant access to your accounts or PC.
 
 ## Reporting problems
 
-The easiest way: in Kasumi, open **Settings > System > Send diagnostic
-report**, then mention the code it shows (like `K7F-2QX`) in your
-[bug report](https://github.com/p0mpurin/Kasumi/issues/new?template=bug_report.yml)
-or in the [Discord](https://discord.gg/K9Jy3t7YHE). Kasumi keeps the log of the
-previous run too, so this works even after a crash or freeze.
+Open **Settings → System → Send diagnostic report** and include the code in a [bug report](https://github.com/p0mpurin/Kasumi/issues/new?template=bug_report.yml) or on [Discord](https://discord.gg/K9Jy3t7YHE). Kasumi keeps the previous run’s log, so you can do this after restarting from a crash or freeze.
 
-You can also attach the files yourself: `sdmc:/3ds/kasumi/kasumi-diagnostic.txt`
-(this run) and `kasumi-diagnostic-previous.txt` (the run before), plus, after a
-crash, the newest Luma dump from `sdmc:/luma/dumps/arm11/`. Ideas are welcome
-as [feature requests](https://github.com/p0mpurin/Kasumi/issues/new?template=feature_request.yml).
+<details>
+<summary>Attach logs manually</summary>
+
+On 3DS, attach `kasumi-diagnostic.txt` and `kasumi-diagnostic-previous.txt` from `sdmc:/3ds/kasumi/`. After a crash, include the newest Luma dump from `sdmc:/luma/dumps/arm11/`.
+
+</details>
 
 ## Community
 
-<p align="center">
-  <a href="https://discord.gg/K9Jy3t7YHE"><img src="docs/assets/discord-qr.png" width="150" alt="QR code for the Kasumi Discord"></a><br>
-  <b><a href="https://discord.gg/K9Jy3t7YHE">Join the Kasumi Discord</a></b><br>
-  <sub>Chat with other players, get setup help, share reports and hear about new versions first.</sub>
-</p>
+[Join the Discord](https://discord.gg/K9Jy3t7YHE) for setup help and release news, or [suggest a feature](https://github.com/p0mpurin/Kasumi/issues/new?template=feature_request.yml). You can also scan the [Discord QR code](docs/assets/discord-qr.png) from **Settings → System → Kasumi Discord**.
 
-The same code is in Kasumi under **Settings > System > Kasumi Discord**: scan it
-with your phone straight from the 3DS.
+### Support Kasumi
 
-## Support Kasumi
-
-Kasumi is free and always will be. If it made your 3DS feel new again, you
-can support its development on **[Ko-fi](https://ko-fi.com/p0mpurin)**.
-20% of every donation goes to charity.
-
-<p align="center">
-  <a href="https://ko-fi.com/p0mpurin"><img alt="Support Kasumi on Ko-fi" src="https://img.shields.io/badge/ko--fi-support%20Kasumi-7EBEA5?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
-</p>
+Kasumi is free and always will be. You can [support development on Ko-fi](https://ko-fi.com/p0mpurin). **20% of every donation goes to charity.**
 
 ## Building
 
-`make` builds the 3DS app with devkitPro, and `tools/build-vita.sh` the Vita one
-with VitaSDK. See [Building Kasumi](docs/BUILDING.md) for the setup,
-[how Kasumi works](docs/HOW-KASUMI-WORKS.md) for a tour, and the
-[technical notes](docs/TECHNICAL.md) for the details.
+Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`.
+
+[Build guide](docs/BUILDING.md) · [How Kasumi works](docs/HOW-KASUMI-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
 
 ## Credits
+
+<details>
+<summary>Contributors, open-source projects, voice and music</summary>
 
 Kasumi builds on the open-source OpenNOW family of GeForce NOW clients,
 especially [OpenNOW-Switch](https://github.com/OpenCloudGaming/OpenNOW-Switch)
@@ -305,11 +188,13 @@ under the Pixabay Content License: "Bossa Nova Cafe Morning Breeze" by Alex Morg
 (573876), "Bossa Nova Morning Music" by Andriih (599227) and "Bossa Nova or Lofi"
 by TheBoysBeats (296432).
 
+</details>
+
 GeForce NOW and NVIDIA are trademarks of NVIDIA Corporation. Xbox and Xbox
 Cloud Gaming are trademarks of Microsoft Corporation. Steam and Steam Link are
 trademarks of Valve Corporation. Nintendo 3DS is a trademark of Nintendo.
 Kasumi is an unofficial fan project and is not affiliated with or endorsed by
-any of these companies.
+any of these companies or the OpenNOW project.
 
 ## License
 
