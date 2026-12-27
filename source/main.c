@@ -3440,8 +3440,10 @@ static void stats_tick(void)
     if (submit_job(NET_JOB_SEND_STATS, NULL, NULL, NULL)) g_stats_inflight = true;
 }
 
-/* Libraries saved before beta.30 have no wide art (shortcut banners), and
- * nobody presses Y to refresh: do it once, quietly, when the menus are idle. */
+/* Nobody presses Y to refresh, so do it once, when the menus are idle, if the
+ * saved library is a day old (games bought or synced since are missing) or
+ * from before beta.30 (no wide art for shortcut banners). */
+#define LIBRARY_MAX_AGE (24 * 60 * 60)
 static bool g_library_upgrade;
 static u64 g_shortcut_launch_at;
 
@@ -3457,7 +3459,7 @@ static void library_upgrade_tick(void)
         g_app.guide_page >= 0)
         return;
     g_library_upgrade = false;
-    diagnostic_log("APP", "refreshing a library saved without wide art");
+    diagnostic_log("APP", "refreshing an old saved library");
     load_library();
 }
 
@@ -4184,6 +4186,10 @@ int main(int argc, char **argv)
         for (size_t i = 0; i < g_client.game_count && g_library_upgrade; ++i)
             if (g_client.games[i].wide_url[0]) g_library_upgrade = false;
         if (xcloud_selected() && !xbox_consoles_live() && xbox_consoles_list(NULL, 0) == 0)
+            g_library_upgrade = true;
+        /* GeForce NOW only: Steam Link's list needs the PC to be on, and a
+         * failed Xbox refresh can drop games from the saved list. */
+        if (!steam_link_selected() && !xcloud_selected() && (int64_t)time(NULL) - g_client.library_saved_at > LIBRARY_MAX_AGE)
             g_library_upgrade = true;
     }
     if (!gfn_input_self_test()) {
