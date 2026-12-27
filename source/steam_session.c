@@ -130,6 +130,7 @@ struct SteamSession {
     /* When the wait for a first picture began. */
     uint64_t streaming_at, picture_wait_at;
     char encoder[64];
+    bool video_seen;        /* a finished picture, not just StartVideo */
     size_t video_part_bytes;
     uint64_t video_part_since;
     uint16_t video_next_slice, video_frame_id;
@@ -976,7 +977,9 @@ static bool append_video_part(SteamSession *s, const VideoPart *part)
     if (part->last && (flags & VF_SUBFRAME_ADVANCE)) s->video_next_slice = (uint16_t)(part->last + 1u);
     if (flags & VF_KEYFRAME) s->frame_key = true;
     if (flags & VF_FRAME_FINISH) {
-        if (!s->stats.video_frames++) {
+        s->stats.video_frames++;
+        if (!s->video_seen) {
+            s->video_seen = true;
             diagnostic_log("STEAM", "first picture after %llu ms (%ux%u plain=%d software=%d)",
                            (unsigned long long)(steam_now_ms() - s->streaming_at), s->config.width,
                            s->config.height, s->config.plain, s->config.software);
@@ -1283,7 +1286,7 @@ int steam_session_receive(SteamSession *s)
     case PKT_DISCONNECT:
         /* Steam gave up before its first picture: a failed start, not the
          * player stopping the stream on the PC, so it is retried. */
-        if (s->state == STEAM_SESSION_STREAMING && !s->stats.video_frames && !s->placeholder) {
+        if (s->state == STEAM_SESSION_STREAMING && !s->video_seen && !s->placeholder) {
             fail_no_picture(s, "disconnected");
         } else if (s->state != STEAM_SESSION_FAILED) {
             s->state = STEAM_SESSION_CLOSED;
@@ -1344,7 +1347,7 @@ void steam_session_tick(SteamSession *s)
     }
     /* The placeholder has its own message, and the wait starts over after it. */
     if (s->placeholder) s->picture_wait_at = now;
-    if (s->state == STEAM_SESSION_STREAMING && !s->stats.video_frames && !s->placeholder) {
+    if (s->state == STEAM_SESSION_STREAMING && !s->video_seen && !s->placeholder) {
         /* Sound but no picture: say what has come so far, then give up so the
          * retry can ask again (see NO_VIDEO_TIMEOUT_MS). StartVideo alone
          * doesn't count: a PC whose encoder fails sends it, then nothing. */

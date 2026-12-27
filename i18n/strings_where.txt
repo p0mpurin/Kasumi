@@ -1288,20 +1288,20 @@ steam_remote.c:464	Steam is set to Invisible on the PC. Go online, then try agai
 steam_remote.c:465	Steam couldn't launch the game on the PC.
 steam_remote.c:466	The PC's answer couldn't be decrypted. Pair this 3DS again.
 steam_remote.c:467	The PC didn't answer. Is Steam running, on the same Wi-Fi?
-steam_session.c:289	Your PC sent sound but no picture. Restart Steam on the PC, then try again.
-steam_session.c:322	Connecting to the PC...
-steam_session.c:374	Couldn't compute the session token
-steam_session.c:384	Signing in to the stream...
-steam_session.c:397	The PC refused the stream's sign-in. Pair this 3DS again.
-steam_session.c:422	The PC can't stream H.264 video.
-steam_session.c:495	Couldn't send the stream settings
-steam_session.c:518	Streaming from your PC
-steam_session.c:830	Steam can't capture the PC screen. Check screen-sharing permissions.
-steam_session.c:1259	Connected; setting up the stream...
-steam_session.c:1290	The PC ended the stream.
-steam_session.c:1309	The PC didn't answer the stream connection. Check that its firewall allows Steam.
-steam_session.c:1314	The stream didn't start (Steam stopped answering during setup).
-steam_session.c:1318	Lost the connection to the PC.
+steam_session.c:290	Your PC sent sound but no picture. Restart Steam on the PC, then try again.
+steam_session.c:323	Connecting to the PC...
+steam_session.c:375	Couldn't compute the session token
+steam_session.c:385	Signing in to the stream...
+steam_session.c:398	The PC refused the stream's sign-in. Pair this 3DS again.
+steam_session.c:423	The PC can't stream H.264 video.
+steam_session.c:496	Couldn't send the stream settings
+steam_session.c:519	Streaming from your PC
+steam_session.c:831	Steam can't capture the PC screen. Check screen-sharing permissions.
+steam_session.c:1262	Connected; setting up the stream...
+steam_session.c:1293	The PC ended the stream.
+steam_session.c:1312	The PC didn't answer the stream connection. Check that its firewall allows Steam.
+steam_session.c:1317	The stream didn't start (Steam stopped answering during setup).
+steam_session.c:1321	Lost the connection to the PC.
 updater.c:24	-3DS/
 updater.c:170	Accept: application/vnd.github+json
 updater.c:170	X-GitHub-Api-Version: 2022-11-28
