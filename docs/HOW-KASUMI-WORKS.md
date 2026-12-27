@@ -404,6 +404,16 @@ Kasumi reads:
     later, already contains the latest buttons anyway.
 
   **Key presses and mouse clicks stay fully reliable**, so nothing gets stuck down.
+- **Fix 3: nothing stays held after a freeze.** A game keeps the last buttons it
+  was told about, so a freeze could leave them pressed.
+  - Xbox controller states are skippable too, and old states no longer fill the
+    queue behind a message that must arrive.
+  - Steam's channel is reliable and in order, so Kasumi keeps only a few states
+    waiting there and sends the newest one once the PC has caught up.
+  - If Kasumi's own main loop stops for half a second, or the HOME Menu opens,
+    the media core tells the game that nothing is held.
+
+  `sh tests/run_input_tests.sh` replays Wi-Fi freezes against both.
 
 ---
 

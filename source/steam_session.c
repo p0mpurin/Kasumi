@@ -33,6 +33,15 @@ enum {
 #define HEADER_SIZE 13
 #define SLOT_DATA 1500
 #define PENDING_MAX 128
+/* Unacknowledged control packets after which controller states wait for the
+ * PC, and pointer moves are skipped. The channel is delivered in order, so
+ * in a Wi-Fi freeze every queued state is one the PC still has to play back;
+ * the rest of the queue stays free for clicks and keys. */
+#define PAD_BACKLOG_MAX 16
+#define POINTER_BACKLOG_MAX 64
+/* The longest wait between resends, and how long one packet is tried. */
+#define RESEND_MAX_MS 500
+#define RESEND_GIVE_UP_MS 15000
 /* Packets of the control channel held for reordering: a window icon from a
  * Linux PC (SetIcon, raw RGBA) can take a hundred or more. */
 #define CONTROL_WINDOW 256
@@ -58,7 +67,7 @@ typedef struct {
     uint8_t channel;
     uint16_t id;
     uint16_t size;
-    uint64_t sent_at;
+    uint64_t sent_at, first_at;
     unsigned retries;
     uint8_t data[SLOT_DATA];
 } Pending;
@@ -216,11 +225,18 @@ static bool send_reliable(SteamSession *s, unsigned channel, const uint8_t *body
         p->channel = (uint8_t)channel;
         p->size = (uint16_t)build(s, p->data, type, channel, p->id, fragment, body + offset, chunk, true);
         p->used = p->size != 0;
-        p->sent_at = steam_now_ms();
+        p->sent_at = p->first_at = steam_now_ms();
         p->retries = 0;
         send_raw(s, p->data, p->size);
     }
     return true;
+}
+
+static unsigned control_backlog(const SteamSession *s)
+{
+    unsigned count = 0;
+    for (unsigned i = 0; i < PENDING_MAX; ++i) count += s->pending[i].used && s->pending[i].channel == CH_CONTROL;
+    return count;
 }
 
 static bool encrypted(unsigned type)
@@ -239,13 +255,15 @@ static bool send_control(SteamSession *s, unsigned type, const PbWriter *message
         size = steam_frame_encrypt(s->config.key, s->config.key_size, s->send_sequence, message->data,
                                    message->len, body + 1, sizeof(s->scratch) - 1);
         if (!size) return false;
-        s->send_sequence++;
     } else {
         if (message->len + 1 > sizeof(s->scratch)) return false;
         memcpy(body + 1, message->data, message->len);
         size = message->len;
     }
-    return send_reliable(s, CH_CONTROL, body, size + 1);
+    if (!send_reliable(s, CH_CONTROL, body, size + 1)) return false;
+    /* Only a message that went out uses up its number: the PC counts them. */
+    if (encrypted(type)) s->send_sequence++;
+    return true;
 }
 
 static void set_status(SteamSession *s, const char *text)
@@ -549,14 +567,14 @@ static void on_activity(SteamSession *s, const uint8_t *data, size_t size)
 
 /* ---- RemoteHID: the virtual gamepad ------------------------------------------ */
 
-static void hid_send(SteamSession *s, const PbWriter *message, bool active)
+static bool hid_send(SteamSession *s, const PbWriter *message, bool active)
 {
     uint8_t data[400];
     PbWriter m;
     pb_writer(&m, data, sizeof(data));
     pb_bytes(&m, 1, message->data, message->len);
     if (active) pb_bool(&m, 2, true);
-    if (pb_ok(message)) send_control(s, CTL_REMOTE_HID, &m);
+    return pb_ok(message) && send_control(s, CTL_REMOTE_HID, &m);
 }
 
 static void hid_announce(SteamSession *s)
@@ -604,6 +622,8 @@ static void hid_send_report(SteamSession *s, bool force)
     if (!s->hid_started) return;
     s->hid_report[27] = s->hid_version;
     if (!force && s->hid_sent_valid && !memcmp(s->hid_report, s->hid_sent, HID_REPORT_SIZE)) return;
+    /* The newest state goes out once the PC has caught up. */
+    if (!force && control_backlog(s) >= PAD_BACKLOG_MAX) return;
     uint8_t item_data[64], device_data[80], reports_data[96], message[112];
     PbWriter item, device, reports, m;
     pb_writer(&item, item_data, sizeof(item_data));
@@ -617,7 +637,12 @@ static void hid_send_report(SteamSession *s, bool force)
     pb_message(&m, 3, &reports);
     bool active = false;
     for (unsigned i = 0; i < 18; ++i) active |= s->hid_report[i] != 0;
-    hid_send(s, &m, active);
+    if (!hid_send(s, &m, active)) {
+        /* Not sent, so not what the PC has: a release noted as sent here
+         * left the button held in the game. The next tick tries again. */
+        s->hid_sent_valid = false;
+        return;
+    }
     memcpy(s->hid_sent, s->hid_report, HID_REPORT_SIZE);
     s->hid_sent_valid = true;
     s->hid_sent_at = steam_now_ms();
@@ -713,6 +738,15 @@ void steam_session_set_pad(SteamSession *s, const SteamPad *pad)
     if (s->state != STEAM_SESSION_STREAMING) return;
     /* A new state at most every 8 ms (the official client polls at 125 Hz). */
     if (steam_now_ms() - s->hid_sent_at >= 8) hid_send_report(s, false);
+}
+
+void steam_session_release_pad(SteamSession *s)
+{
+    if (!s || s->state != STEAM_SESSION_STREAMING) return;
+    memset(s->hid_report, 0, 18);
+    if (s->hid_sent_valid && !memcmp(s->hid_report, s->hid_sent, 18)) return;
+    /* At once: before the HOME Menu there is no next tick. */
+    hid_send_report(s, true);
 }
 
 /* ---- Control channel --------------------------------------------------------- */
@@ -1215,9 +1249,14 @@ int steam_session_receive(SteamSession *s)
         on_ack(s, channel, get16(packet + 7), body, body_size);
         break;
     case PKT_NACK:
-        /* The PC is missing some of ours: resend them all at the next tick. */
-        for (unsigned i = 0; i < PENDING_MAX; ++i)
-            if (s->pending[i].used && s->pending[i].channel == channel) s->pending[i].sent_at = 0;
+        /* The PC is missing some of ours: resend them at the next tick,
+         * except what went out less than a round trip ago (a burst of NACKs
+         * used up every retry of a packet within moments). */
+        for (unsigned i = 0; i < PENDING_MAX; ++i) {
+            Pending *p = &s->pending[i];
+            const uint64_t recent = s->stats.rtt_ms > 30 ? (uint64_t)s->stats.rtt_ms : 30;
+            if (p->used && p->channel == channel && steam_now_ms() - p->sent_at >= recent) p->sent_at = 0;
+        }
         break;
     case PKT_DISCONNECT:
         if (s->state != STEAM_SESSION_FAILED) {
@@ -1254,12 +1293,16 @@ void steam_session_tick(SteamSession *s)
     for (unsigned i = 0; i < PENDING_MAX; ++i) {
         Pending *p = &s->pending[i];
         if (!p->used) continue;
-        const unsigned timeout = base << (p->retries < 4 ? p->retries : 4);
+        /* Capped: after a freeze everything behind this packet waits for
+         * it, the player's new input included. */
+        unsigned timeout = base << (p->retries < 4 ? p->retries : 4);
+        if (timeout > RESEND_MAX_MS) timeout = base > RESEND_MAX_MS ? base : RESEND_MAX_MS;
         if (now - p->sent_at < timeout) continue;
         /* One the PC never acknowledges was resent every ~1 s for the rest
          * of the session (18,622 resends in one log): its moment is long
-         * gone after a dozen tries (about 15 s), so let it go. */
-        if (p->retries >= 12) {
+         * gone after 15 s, so let it go. By time, not only tries: the
+         * channel is in order, and a gap may stop all input after it. */
+        if (p->retries >= 12 && now - p->first_at >= RESEND_GIVE_UP_MS) {
             if (++s->stats.abandoned <= 5)
                 diagnostic_log("STEAM", "gave up on packet channel=%u id=%u after %u resends", p->channel, p->id,
                                p->retries);
@@ -1312,6 +1355,7 @@ void steam_session_tick(SteamSession *s)
 void steam_session_mouse_move(SteamSession *s, int dx, int dy)
 {
     if (!s || s->state != STEAM_SESSION_STREAMING || (!dx && !dy)) return;
+    if (control_backlog(s) >= POINTER_BACKLOG_MAX) return;
     uint8_t data[24];
     PbWriter m;
     pb_writer(&m, data, sizeof(data));
@@ -1325,6 +1369,7 @@ void steam_session_mouse_move(SteamSession *s, int dx, int dy)
 void steam_session_mouse_to(SteamSession *s, float x, float y)
 {
     if (!s || s->state != STEAM_SESSION_STREAMING) return;
+    if (control_backlog(s) >= POINTER_BACKLOG_MAX) return;
     if (x < 0.0f) x = 0.0f;
     if (x > 1.0f) x = 1.0f;
     if (y < 0.0f) y = 0.0f;

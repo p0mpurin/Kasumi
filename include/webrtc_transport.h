@@ -153,7 +153,7 @@ void webrtc_transport_unlock(void);
 /* The stream loop's wait: for packets on core 2, or on the media socket. */
 void webrtc_transport_wait(WebRtcTransport *transport, int timeout_ms);
 /* HOME Menu or sleep: the media core stops handing packets on, as the main
- * loop did by not running. */
+ * loop did by not running, and the game is told nothing is held. */
 void webrtc_transport_pause(bool paused);
 
 void webrtc_transport_init(WebRtcTransport *transport);

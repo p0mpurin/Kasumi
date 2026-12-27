@@ -81,6 +81,8 @@ int steam_session_receive(SteamSession *s);
 void steam_session_tick(SteamSession *s);
 /* The controller's current state; sent when it changes. */
 void steam_session_set_pad(SteamSession *s, const SteamPad *pad);
+/* Lets go of everything at once (the caller is about to stop ticking). */
+void steam_session_release_pad(SteamSession *s);
 /* The decoder lost its place: ask for a keyframe. False if no video channel
  * exists yet, or another request was sent within the last 200 ms. */
 bool steam_session_request_keyframe(SteamSession *s);
