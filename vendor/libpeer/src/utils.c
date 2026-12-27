@@ -9,6 +9,8 @@
 #include <3ds.h>
 #elif defined(__vita__)
 #include <psp2/kernel/rng.h>
+#elif defined(__WIIU__)
+#include <mbedtls/entropy_poll.h>
 #endif
 
 void utils_random_string(char* s, const int len) {
@@ -33,6 +35,16 @@ void utils_random_string(char* s, const int len) {
 #elif defined(__vita__)
   unsigned char random_bytes[64];
   if (len <= (int)sizeof(random_bytes) && sceKernelGetRandomNumber(random_bytes, (SceSize)len) >= 0) {
+    for (i = 0; i < len; ++i) s[i] = alphanum[random_bytes[i] % (sizeof(alphanum) - 1)];
+    s[len] = '\0';
+    return;
+  }
+#elif defined(__WIIU__)
+  /* Kasumi: the app's own entropy source (source/wiiu/random.c). */
+  unsigned char random_bytes[64];
+  size_t got = 0;
+  if (len <= (int)sizeof(random_bytes) && mbedtls_hardware_poll(NULL, random_bytes, (size_t)len, &got) == 0 &&
+      got == (size_t)len) {
     for (i = 0; i < len; ++i) s[i] = alphanum[random_bytes[i] % (sizeof(alphanum) - 1)];
     s[len] = '\0';
     return;

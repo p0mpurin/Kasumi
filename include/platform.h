@@ -2,8 +2,8 @@
 
 /* What Kasumi needs from the console it runs on: clocks, sleeping, locks,
  * threads and a few system queries. Shared code includes only this; each
- * console supplies the types (platform_3ds.h, platform_vita.h) and the
- * functions (source/3ds/platform.c, source/vita/platform.c). */
+ * console supplies the types (platform_3ds.h, platform_vita.h, platform_wiiu.h)
+ * and the functions (platform.c in source/3ds, source/vita, source/wiiu). */
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -13,8 +13,10 @@
 #include "platform_3ds.h"
 #elif defined(__vita__)
 #include "platform_vita.h"
+#elif defined(__WIIU__)
+#include "platform_wiiu.h"
 #else
-#error "Kasumi builds for the 3DS (__3DS__) or the PS Vita (__vita__)."
+#error "Kasumi builds for the 3DS (__3DS__), the PS Vita (__vita__) or the Wii U (__WIIU__)."
 #endif
 
 /* Each platform header provides:

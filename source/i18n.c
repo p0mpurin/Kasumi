@@ -53,24 +53,42 @@ static uint32_t fnv1a(const char *text)
     return h;
 }
 
-#ifdef __vita__
-/* The menus and messages were written for the 3DS. On the Vita every string
- * on its way to the screen (and every translation) is reworded here: the
- * console's name, its sticks and shoulder buttons, and the face buttons in
- * the PlayStation marks (A is Circle, B Cross, X Triangle, Y Square, by
+#if defined(__vita__) || defined(__WIIU__)
+#define REWORD 1
+/* The menus and messages were written for the 3DS. On the other consoles
+ * every string on its way to the screen (and every translation) is reworded
+ * here: the console's name, its sticks and shoulder buttons, and on the Vita
+ * the face buttons in the PlayStation marks (A is Circle, B Cross, X Triangle, Y Square, by
  * position as input.c reads them). */
 /* lang -1: every language. A language's own word comes before the shared
  * one (German and Portuguese say C-Stick too). */
 static const struct {
     int lang;
     const char *from, *to;
-} VITA_WORDS[] = {
+} CONSOLE_WORDS[] = {
+#ifdef __vita__
     { -1, "System Settings > Other Settings", "Settings > Date & Time" },
     { -1, "New 3DS XL", "PS Vita" },
     { -1, "New 3DS", "PS Vita" },
     { -1, "Nintendo 3DS", "PS Vita" },
     { -1, "3DS's", "Vita's" },
     { -1, "3DS", "Vita" },
+#else
+    { -1, "System Settings > Other Settings", "System Settings" },
+    { -1, "New 3DS XL", "Wii U" },
+    { -1, "New 3DS", "Wii U" },
+    { -1, "Nintendo 3DS", "Wii U" },
+    { -1, "3DS", "Wii U" },
+    /* The menus are the Vita's (source/vita/screens.c). */
+    { -1, "PS Vita", "Wii U" },
+    { -1, "Vita", "Wii U" },
+    { -1, "ux0:data/kasumi", "sd:/kasumi" },
+    { -1, "rear touch, ", "touch, " },
+    { -1, "START + SELECT", "+ and -" },
+    { -1, "START+SELECT", "+ and -" },
+    { -1, "START", "+" },
+    { -1, "SELECT", "-" },
+#endif
     { -1, "Circle Pad", "left stick" },
     { -1, "C-STICK", "TOUCH CAM" },
     { LANG_JA, "C スティック", "右スティック" },
@@ -83,15 +101,21 @@ static const struct {
     { LANG_PT, "C-stick", "analógico direito" },
     { -1, "C-Stick", "right stick" },
     { -1, "C-stick", "right stick" },
+#ifdef __vita__
     { -1, "HOME Menu", "home screen" },
     { -1, "lower screen", "screen" },
     { -1, "SD card", "memory card" },
     { -1, "ZL", "L2" },
     { -1, "ZR", "R2" },
+#else
+    { -1, "HOME Menu", "Wii U Menu" },
+    { -1, "lower screen", "GamePad screen" },
+#endif
 };
 
 static bool is_word_char(unsigned char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); }
 
+#ifdef __vita__
 /* A lone A / B / X / Y that names a button: after "Press", "(", ...; before
  * "to", ":", "で", ... ("A Kasumi theme" and "A NVIDIA" are words, and
  * so are the Xbox button names in "A, B, LB, RT"). */
@@ -130,13 +154,22 @@ static const char *button_mark(const char *start, const char *p)
     return c == 'A' ? "\xE2\x97\x8B" : c == 'B' ? "\xC3\x97" : c == 'X' ? "\xE2\x96\xB3" : "\xE2\x96\xA1";
 }
 
-static const char *vita_words(const char *text)
+#else
+/* The Wii U's face buttons are the 3DS's. */
+static const char *button_mark(const char *start, const char *p)
+{
+    (void)start; (void)p;
+    return NULL;
+}
+#endif
+
+static const char *console_words(const char *text)
 {
     if (!text || !text[0]) return text;
     /* Most strings have nothing to reword: no copy for those. */
     bool any = false;
-    for (size_t i = 0; i < sizeof(VITA_WORDS) / sizeof(VITA_WORDS[0]) && !any; ++i)
-        any = strstr(text, VITA_WORDS[i].from) != NULL;
+    for (size_t i = 0; i < sizeof(CONSOLE_WORDS) / sizeof(CONSOLE_WORDS[0]) && !any; ++i)
+        any = strstr(text, CONSOLE_WORDS[i].from) != NULL;
     for (const char *p = text; *p && !any; ++p) any = button_mark(text, p) != NULL;
     if (!any) return text;
     /* A ring of buffers: callers use the text at once, and reworded text has
@@ -148,14 +181,15 @@ static const char *vita_words(const char *text)
     for (const char *p = text; *p && n < sizeof(ring[0]) - 8;) {
         const char *to = NULL;
         size_t from_len = 0;
-        for (size_t i = 0; i < sizeof(VITA_WORDS) / sizeof(VITA_WORDS[0]); ++i) {
-            if (VITA_WORDS[i].lang >= 0 && VITA_WORDS[i].lang != (int)g_lang) continue;
-            const size_t len = strlen(VITA_WORDS[i].from);
-            if (strncmp(p, VITA_WORDS[i].from, len)) continue;
-            /* ZL / ZR only as words (not inside a longer name). */
-            if (len == 2 && ((p > text && is_word_char((unsigned char)p[-1])) || is_word_char((unsigned char)p[2])))
+        for (size_t i = 0; i < sizeof(CONSOLE_WORDS) / sizeof(CONSOLE_WORDS[0]); ++i) {
+            if (CONSOLE_WORDS[i].lang >= 0 && CONSOLE_WORDS[i].lang != (int)g_lang) continue;
+            const size_t len = strlen(CONSOLE_WORDS[i].from);
+            if (strncmp(p, CONSOLE_WORDS[i].from, len)) continue;
+            /* ZL, ZR, START, SELECT only as words (not inside a longer one). */
+            if (strspn(CONSOLE_WORDS[i].from, "ZLRSTAEC") == len &&
+                ((p > text && is_word_char((unsigned char)p[-1])) || is_word_char((unsigned char)p[len])))
                 continue;
-            to = VITA_WORDS[i].to;
+            to = CONSOLE_WORDS[i].to;
             from_len = len;
             break;
         }
@@ -194,8 +228,8 @@ static const char *lookup(const char *english)
 
 const char *i18n_text(const char *english)
 {
-#ifdef __vita__
-    return vita_words(lookup(english));
+#ifdef REWORD
+    return console_words(lookup(english));
 #else
     return lookup(english);
 #endif

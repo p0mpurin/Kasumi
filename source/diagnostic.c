@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 /* Lines are formatted into a small in-memory buffer and a low-priority
  * thread writes them to the SD card about once a second. Build 64 wrote
@@ -63,6 +64,11 @@ static void write_pending(void)
     if (size && g_file) {
         fwrite(g_chunks[full], 1, size, g_file);
         fflush(g_file);
+#ifdef __WIIU__
+        /* The Wii U keeps the end of an open file in memory until told: a
+         * crash or a held power button would lose the lines that matter. */
+        fsync(fileno(g_file));
+#endif
     }
     plat_unlock(&g_file_lock);
 }

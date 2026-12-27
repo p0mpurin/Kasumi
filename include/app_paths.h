@@ -12,6 +12,9 @@
 #if defined(__vita__)
 #define APP_ROOT_DIR "ux0:data"
 #define APP_DATA_DIR "ux0:data/kasumi"
+#elif defined(__WIIU__)
+#define APP_ROOT_DIR "fs:/vol/external01"
+#define APP_DATA_DIR "fs:/vol/external01/kasumi"
 #else
 #define APP_ROOT_DIR "sdmc:/3ds"
 #define APP_DATA_DIR "sdmc:/3ds/kasumi"

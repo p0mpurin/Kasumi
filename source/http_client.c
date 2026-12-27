@@ -104,6 +104,11 @@ void http_use_ca_bundle(void *handle)
         .flags = CURL_BLOB_NOCOPY,
     };
     curl_easy_setopt(curl, CURLOPT_CAINFO_BLOB, &ca_bundle);
+#ifdef __WIIU__
+    /* devkitPro's curl also reads the system's certificate folder, which apps
+     * can't: every HTTPS request failed with error 77. */
+    curl_easy_setopt(curl, CURLOPT_CAPATH, NULL);
+#endif
 #endif
 }
 /* The network worker's requests. Keep a bounded connection/TLS cache between calls. */
