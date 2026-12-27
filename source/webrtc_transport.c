@@ -1008,9 +1008,12 @@ static bool start_steam(WebRtcTransport *t, NvstSignal *signal)
     config.key_size = signal->steam_key_size;
     config.steamid = signal->steam_id;
     /* The wide top screen; Steam keeps the PC's shape inside it (800x450
-     * for a 16:9 desktop). */
-    config.width = 800;
-    config.height = 480;
+     * for a 16:9 desktop). Other sizes only after a PC sent no picture. */
+    const SteamStreamPlan plan = steam_session_plan(signal->steam_ip);
+    config.width = plan.width;
+    config.height = plan.height;
+    config.plain = plan.plain;
+    config.software = plan.software;
     config.fps = signal->steam_fps ? signal->steam_fps : 30;
     config.kbps = signal->steam_kbps ? signal->steam_kbps : 3000;
     const SteamSessionCallbacks callbacks = { steam_video_start, steam_video, steam_audio, steam_activity, t };

@@ -26,6 +26,7 @@ typedef struct {
     size_t key_size;
     uint64_t steamid;
     unsigned width, height, fps, kbps;
+    bool plain, software;   /* SteamStreamPlan */
 } SteamSessionConfig;
 
 typedef struct {
@@ -72,6 +73,16 @@ typedef struct {
     /* The host explicitly selected its Black Frame capture placeholder. */
     bool capture_unavailable;
 } SteamSessionStats;
+
+/* What to ask the PC for. Some PCs send sound but no picture; each session
+ * that ends that way moves on to the next plan, and the one that brings a
+ * picture is kept for that PC until Kasumi closes. */
+typedef struct {
+    unsigned width, height;
+    bool plain;      /* leave out the handheld form factor and drawn-in pointer */
+    bool software;   /* ask the PC not to encode on its graphics card */
+} SteamStreamPlan;
+SteamStreamPlan steam_session_plan(uint32_t host_ip);
 
 SteamSession *steam_session_open(const SteamSessionConfig *config, const SteamSessionCallbacks *callbacks);
 int steam_session_socket(const SteamSession *s);

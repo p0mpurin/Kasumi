@@ -15,6 +15,7 @@
 #include "provider.h"
 #include "steam_crypto.h"
 #include "steam_remote.h"
+#include "steam_session.h"
 #include "steam_udp.h"
 #include "stream_profile.h"
 
@@ -719,8 +720,10 @@ bool steam_link_start_session(GfnClient *c, const GfnGame *game)
     if (!host.steamid) host.steamid = g.host.steamid;
     SteamStreamRequest request;
     memset(&request, 0, sizeof(request));
-    request.width = 800;
-    request.height = 480;
+    const SteamStreamPlan plan = steam_session_plan(host.ip);
+    request.width = plan.width;
+    request.height = plan.height;
+    request.plain = plan.plain;
     request.fps = stream_profile_fps();
     if (!strcmp(game->app_id, SL_DESKTOP)) {
         request.stream_interface = 3;

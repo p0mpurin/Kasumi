@@ -4,14 +4,20 @@
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
+#ifdef _WIN32
 #include <windows.h>
 #include <bcrypt.h>
+#endif
 #include "../source/steam_session.c"
 
 static uint64_t now_ms = 1000;
 static uint8_t sent[SLOT_DATA];
 static size_t sent_size;
 static unsigned sent_count, pictures;
+static uint8_t incoming[SLOT_DATA];
+static size_t incoming_size;
+static uint32_t incoming_ip;
+static uint16_t incoming_port;
 static uint8_t assembled[256];
 static size_t assembled_size;
 
@@ -135,7 +141,16 @@ bool steam_udp_send(int sock, uint32_t ip, uint16_t port, const void *data, size
     return true;
 }
 int steam_udp_recv(int sock, void *data, size_t cap, uint32_t *ip, uint16_t *port)
-{ (void)sock; (void)data; (void)cap; (void)ip; (void)port; return 0; }
+{
+    (void)sock;
+    if (!incoming_size || incoming_size > cap) return 0;
+    const size_t n = incoming_size;
+    memcpy(data, incoming, n);
+    *ip = incoming_ip;
+    if (port) *port = incoming_port;
+    incoming_size = 0;
+    return (int)n;
+}
 bool steam_udp_wait(int sock, int timeout_ms) { (void)sock; (void)timeout_ms; return false; }
 void steam_ip_format(uint32_t ip, char *out, size_t size)
 { (void)ip; snprintf(out, size, "127.0.0.1"); }
@@ -146,7 +161,13 @@ void diagnostic_flag(const char *code, const char *format, ...)
 int mbedtls_hardware_poll(void *data, unsigned char *output, size_t len, size_t *olen)
 {
     (void)data;
+#ifdef _WIN32
     *olen = BCryptGenRandom(NULL, output, (ULONG)len, BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0 ? len : 0;
+#else
+    FILE *random = fopen("/dev/urandom", "rb");
+    *olen = random ? fread(output, 1, len, random) : 0;
+    if (random) fclose(random);
+#endif
     return *olen == len ? 0 : -1;
 }
 
@@ -169,6 +190,189 @@ static void picture(void *user, const uint8_t *data, size_t size, bool keyframe)
     const uint8_t expected[] = { 0, 0, 0, 1, 0x65, 0x88 };
     assert(keyframe && size == sizeof(expected) && !memcmp(data, expected, size));
     ++pictures;
+}
+
+#define PC_IP 0xC0A80114u        /* 192.168.1.20 */
+#define PC_OTHER_IP 0xC0A80132u  /* the same PC on Wi-Fi */
+#define PC_PORT 27031
+
+/* A session that reached streaming, asking for what the plan says. */
+static SteamSession *streaming_session(void)
+{
+    const SteamStreamPlan plan = steam_session_plan(PC_IP);
+    const SteamSessionConfig config = { .host_ip = PC_IP, .port = PC_PORT, .key_size = 16, .fps = 30, .kbps = 1400,
+                                        .width = plan.width, .height = plan.height,
+                                        .plain = plan.plain, .software = plan.software };
+    const SteamSessionCallbacks callbacks = { .video = picture };
+    SteamSession *s = steam_session_open(&config, &callbacks);
+    assert(s);
+    s->host_cid = 9;
+    on_negotiation_set_config(s);
+    assert(s->state == STEAM_SESSION_STREAMING);
+    return s;
+}
+
+static void start_video(SteamSession *s)
+{
+    uint8_t data[16];
+    PbWriter m;
+    pb_writer(&m, data, sizeof(data));
+    pb_varint(&m, 1, 4);
+    pb_varint(&m, 2, 4);
+    on_start_data(s, CTL_START_VIDEO, data, m.len);
+}
+
+/* The PC keeps talking (sound), so only the missing picture can end it. */
+static void pass(SteamSession *s, unsigned ms)
+{
+    for (unsigned i = 0; i < ms; i += 100) {
+        now_ms += 100;
+        s->last_heard_at = now_ms;
+        steam_session_tick(s);
+    }
+}
+
+static void first_picture(SteamSession *s)
+{
+    const uint8_t idr[] = { 0, 0, VF_KEYFRAME | VF_START_SEQUENCE | VF_ESCAPE | VF_FRAME_FINISH,
+                            0, 0, 0, 0, 0x65, 0x88 };
+    video_frame(s, 0, idr, sizeof(idr));
+}
+
+/* What the settings message asks for: bits for caps fields 7..11. */
+static unsigned caps_sent(SteamSession *s)
+{
+    uint8_t init[8];
+    PbWriter w;
+    pb_writer(&w, init, sizeof(init));
+    pb_varint(&w, 2, 3);
+    pb_varint(&w, 3, 4);
+    memset(s->pending, 0, sizeof(s->pending));
+    const uint64_t sequence_before = s->send_sequence;
+    on_negotiation_init(s, init, w.len);
+    assert(s->send_sequence == sequence_before + 1);
+    uint8_t plain[SLOT_DATA];
+    const uint8_t *message;
+    uint64_t sequence;
+    const Pending *p = &s->pending[0];
+    assert(p->used && p->data[HEADER_SIZE] == CTL_NEGOTIATION_SET_CONFIG);
+    const int n = steam_frame_decrypt(s->config.key, s->config.key_size, p->data + HEADER_SIZE + 1,
+                                      p->size - HEADER_SIZE - 5, plain, sizeof(plain), &sequence, &message);
+    assert(n > 0);
+    PbReader r, c;
+    PbField f, g;
+    unsigned bits = 0;
+    pb_reader(&r, message, (size_t)n);
+    while (pb_next(&r, &f)) {
+        if (f.field != 3) continue;
+        pb_reader(&c, f.data, f.size);
+        while (pb_next(&c, &g))
+            if (g.field >= 7 && g.field <= 11 && g.value) bits |= 1u << g.field;
+    }
+    return bits;
+}
+
+static void test_no_picture(void)
+{
+    /* No StartVideo at all: 20 seconds, then the next plan. */
+    SteamSession *s = streaming_session();
+    assert(s->config.width == 800 && !s->config.plain && !s->config.software);
+    assert(caps_sent(s) == (1u << 7 | 1u << 11));
+    pass(s, 19000);
+    assert(s->state == STEAM_SESSION_STREAMING);
+    pass(s, 1500);
+    assert(s->state == STEAM_SESSION_FAILED && strstr(steam_session_status(s), "no picture"));
+    steam_session_close(s);
+
+    /* Video announced (and stopped) without a picture must end too: before,
+     * StartVideo alone switched the timeout off for good. */
+    s = streaming_session();
+    assert(s->config.plain && s->config.software);
+    assert(caps_sent(s) == (1u << 8 | 1u << 9 | 1u << 10));
+    start_video(s);
+    s->video_channel = -1;
+    pass(s, 20500);
+    assert(s->state == STEAM_SESSION_FAILED);
+    steam_session_close(s);
+
+    /* The PC giving up before a picture is a failed start, not a goodbye. */
+    s = streaming_session();
+    assert(s->config.width == 960 && s->config.height == 540 && s->config.plain && !s->config.software);
+    assert(caps_sent(s) == 0);
+    incoming_size = build(s, incoming, PKT_DISCONNECT, CH_DISCOVERY, 0, 0, NULL, 0, true);
+    incoming[2] = s->host_cid;
+    put32(incoming + incoming_size - 4, steam_crc32c(incoming, incoming_size - 4));
+    incoming_ip = PC_IP;
+    incoming_port = PC_PORT;
+    steam_session_receive(s);
+    assert(s->state == STEAM_SESSION_FAILED);
+    steam_session_close(s);
+
+    /* Back at the first plan. The capture placeholder isn't a failure, and
+     * the wait starts over when it goes. */
+    s = streaming_session();
+    assert(!s->config.plain);
+    start_video(s);
+    encoder(s, "Desktop Black Frame + libx264 main (4 threads)");
+    pass(s, 60000);
+    assert(s->state == STEAM_SESSION_STREAMING);
+    encoder(s, "Desktop DXGI + NVENC H264");
+    pass(s, 19000);
+    assert(s->state == STEAM_SESSION_STREAMING);
+    pass(s, 1500);
+    assert(s->state == STEAM_SESSION_FAILED);
+    steam_session_close(s);
+
+    /* The plan that brings a picture is kept, and a later goodbye is one. */
+    for (unsigned i = 0; i < 2; ++i) {
+        s = streaming_session();
+        assert(s->config.software);
+        start_video(s);
+        first_picture(s);
+        pass(s, 60000);
+        assert(s->state == STEAM_SESSION_STREAMING);
+        incoming_size = build(s, incoming, PKT_DISCONNECT, CH_DISCOVERY, 0, 0, NULL, 0, true);
+        incoming[2] = s->host_cid;
+        put32(incoming + incoming_size - 4, steam_crc32c(incoming, incoming_size - 4));
+        steam_session_receive(s);
+        assert(s->state == STEAM_SESSION_CLOSED);
+        steam_session_close(s);
+    }
+    /* Another PC starts from the usual settings. */
+    assert(!steam_session_plan(PC_OTHER_IP).plain);
+}
+
+static void test_answer_from_other_address(void)
+{
+    const SteamSessionConfig config = { .host_ip = PC_IP, .port = PC_PORT, .key_size = 16 };
+    SteamSession *s = steam_session_open(&config, NULL);
+    assert(s);
+    incoming_size = build(s, incoming, PKT_CONNECT_ACK, CH_DISCOVERY, 0, 0, NULL, 0, true);
+    incoming[2] = 9;
+    incoming[3] = s->cid;
+    const size_t size = incoming_size;
+    put32(incoming + size - 4, steam_crc32c(incoming, size - 4));
+    incoming_ip = PC_OTHER_IP;
+    /* The wrong port, a damaged packet and another client's answer: no. */
+    incoming_port = PC_PORT + 1;
+    steam_session_receive(s);
+    assert(s->state == STEAM_SESSION_CONNECTING && s->config.host_ip == PC_IP);
+    incoming_port = PC_PORT;
+    incoming_size = size;
+    incoming[size - 1] ^= 1;
+    steam_session_receive(s);
+    assert(s->state == STEAM_SESSION_CONNECTING);
+    incoming_size = size;
+    incoming[3] ^= 1;
+    put32(incoming + size - 4, steam_crc32c(incoming, size - 4));
+    steam_session_receive(s);
+    assert(s->state == STEAM_SESSION_CONNECTING);
+    incoming_size = size;
+    incoming[3] ^= 1;
+    put32(incoming + size - 4, steam_crc32c(incoming, size - 4));
+    steam_session_receive(s);
+    assert(s->state == STEAM_SESSION_HANDSHAKE && s->config.host_ip == PC_OTHER_IP);
+    steam_session_close(s);
 }
 
 int main(int argc, char **argv)
@@ -210,6 +414,8 @@ int main(int argc, char **argv)
     assert(pictures == 1 && !s->waiting_key);
     free(s);
     test_parallel_slices();
-    puts("Steam video: IDR requests, capture recovery, slice ordering, timeout, IDR reset and sequence wrap passed");
+    test_no_picture();
+    test_answer_from_other_address();
+    puts("Steam video: IDR requests, capture recovery, slice ordering, timeout, IDR reset, sequence wrap, no-picture retries and a PC with two addresses passed");
     return 0;
 }

@@ -79,6 +79,7 @@ typedef struct {
     unsigned width, height, fps;
     uint64_t gameid;     /* 0: no game */
     int stream_interface; /* EStreamInterface: 2 Big Picture, 3 desktop */
+    bool plain;          /* don't say it is a handheld (SteamStreamPlan) */
 } SteamStreamRequest;
 
 typedef struct {
