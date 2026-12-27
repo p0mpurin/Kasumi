@@ -313,6 +313,15 @@ nothing answers there either, set the PC's network to *Private* in Windows'
 network settings, or allow Steam through Windows Firewall. On Linux, open UDP
 ports 27031-27036 and TCP ports 27036-27037 in the firewall (ufw, firewalld).
 
+**Steam Link connects, but there is no picture.**
+Kasumi tries three times by itself, asking the PC for different video settings.
+If none works: restart Steam, update the graphics driver, and turn hardware
+encoding off in **Steam > Settings > Remote Play > Advanced Host Options**.
+Still nothing? Send a report from **Settings > System**, and keep
+`logs/streaming_log.txt` from the PC's Steam folder: it says why Steam's video
+encoder stopped. "The PC didn't answer the stream connection" is different: the
+PC was found but its stream port gave no answer, which is most often its firewall.
+
 **Do I need a paid GeForce NOW membership?**
 No. The free tier works, with a queue before each session and a one-hour
 limit. Kasumi shows the queue with a wait estimate and warns you before the

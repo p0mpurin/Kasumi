@@ -1235,37 +1235,37 @@ xcloud.c:1797	a=candidate:%u 1 UDP %u %.31s %u typ %s
 xcloud.c:1812	candidate:%*s %*u %*s %*u %63s
 xcloud.c:1819	The Xbox sent no usable address
 xcloud.c:1822	Connecting to the Xbox...
-steam_link.c:263	Kasumi (New 3DS)
-steam_link.c:400	Found %.40s at %s
-steam_link.c:415	This 3DS isn't connected to Wi-Fi. Connect it, then try again.
-steam_link.c:420	\"%.20s\" isn't a PC address. It looks like 192.168.1.20.
-steam_link.c:427	Looking for a PC running Steam on this Wi-Fi...
-steam_link.c:435	Nothing with Steam answered at %s. Is Steam open there? Its firewall must allow UDP 27031-27036 (Windows: Private network).
-steam_link.c:443	No other PC with Steam found. Press X to type its address.
-steam_link.c:445	No PC with Steam answered on this Wi-Fi. Start Steam on your PC, or press X to type its address. Firewalls must allow UDP 27031-27036.
-steam_link.c:462	Couldn't prepare the pairing. Press X to try again.
-steam_link.c:471	On %.40s, Steam asks for a code: type %s there
-steam_link.c:526	The code typed on the PC didn't match; nothing changed.
-steam_link.c:527	The pairing timed out; nothing changed.
-steam_link.c:528	The other PC didn't pair; nothing changed.
-steam_link.c:533	The code typed on the PC didn't match. Press X to get a new one.
-steam_link.c:535	The pairing timed out. Press X to try again.
-steam_link.c:537	The pairing was declined on the PC. Press X to try again.
-steam_link.c:539	Steam refused the pairing (%s). Press X to try again.
-steam_link.c:604	Pair with your PC first (press X)
-steam_link.c:631	Steam Big Picture
-steam_link.c:632	PC desktop
-steam_link.c:637	Steam game %llu
-steam_link.c:641	%s: Big Picture, the desktop and %u game played here
-steam_link.c:642	%s: Big Picture, the desktop and %u games played here
-steam_link.c:665	%lu match \"%.40s\"
-steam_link.c:708	Pair with your PC first (Settings > Account).
-steam_link.c:714	%.40s isn't answering. Is it on, with Steam running? If its address changed: Y, then X to type it.
-steam_link.c:733	Asking %.40s to start streaming...
-steam_link.c:758	Connecting to %.40s...
-steam_link.c:774	Stream ended; the PC keeps running
-steam_link.c:787	The stream isn't ready
-steam_link.c:805	Connecting to your PC...
+steam_link.c:264	Kasumi (New 3DS)
+steam_link.c:401	Found %.40s at %s
+steam_link.c:416	This 3DS isn't connected to Wi-Fi. Connect it, then try again.
+steam_link.c:421	\"%.20s\" isn't a PC address. It looks like 192.168.1.20.
+steam_link.c:428	Looking for a PC running Steam on this Wi-Fi...
+steam_link.c:436	Nothing with Steam answered at %s. Is Steam open there? Its firewall must allow UDP 27031-27036 (Windows: Private network).
+steam_link.c:444	No other PC with Steam found. Press X to type its address.
+steam_link.c:446	No PC with Steam answered on this Wi-Fi. Start Steam on your PC, or press X to type its address. Firewalls must allow UDP 27031-27036.
+steam_link.c:463	Couldn't prepare the pairing. Press X to try again.
+steam_link.c:472	On %.40s, Steam asks for a code: type %s there
+steam_link.c:527	The code typed on the PC didn't match; nothing changed.
+steam_link.c:528	The pairing timed out; nothing changed.
+steam_link.c:529	The other PC didn't pair; nothing changed.
+steam_link.c:534	The code typed on the PC didn't match. Press X to get a new one.
+steam_link.c:536	The pairing timed out. Press X to try again.
+steam_link.c:538	The pairing was declined on the PC. Press X to try again.
+steam_link.c:540	Steam refused the pairing (%s). Press X to try again.
+steam_link.c:605	Pair with your PC first (press X)
+steam_link.c:632	Steam Big Picture
+steam_link.c:633	PC desktop
+steam_link.c:638	Steam game %llu
+steam_link.c:642	%s: Big Picture, the desktop and %u game played here
+steam_link.c:643	%s: Big Picture, the desktop and %u games played here
+steam_link.c:666	%lu match \"%.40s\"
+steam_link.c:709	Pair with your PC first (Settings > Account).
+steam_link.c:715	%.40s isn't answering. Is it on, with Steam running? If its address changed: Y, then X to type it.
+steam_link.c:736	Asking %.40s to start streaming...
+steam_link.c:761	Connecting to %.40s...
+steam_link.c:777	Stream ended; the PC keeps running
+steam_link.c:790	The stream isn't ready
+steam_link.c:808	Connecting to your PC...
 steam_remote.c:187	otherPackets=%u; this 3DS %s mask %s
 steam_remote.c:187	 and 255.255.255.255
 steam_remote.c:315	not logged in
@@ -1288,20 +1288,20 @@ steam_remote.c:464	Steam is set to Invisible on the PC. Go online, then try agai
 steam_remote.c:465	Steam couldn't launch the game on the PC.
 steam_remote.c:466	The PC's answer couldn't be decrypted. Pair this 3DS again.
 steam_remote.c:467	The PC didn't answer. Is Steam running, on the same Wi-Fi?
-steam_session.c:285	Connecting to the PC...
-steam_session.c:337	Couldn't compute the session token
-steam_session.c:347	Signing in to the stream...
-steam_session.c:360	The PC refused the stream's sign-in. Pair this 3DS again.
-steam_session.c:385	The PC can't stream H.264 video.
-steam_session.c:454	Couldn't send the stream settings
-steam_session.c:477	Streaming from your PC
-steam_session.c:790	Steam can't capture the PC screen. Check screen-sharing permissions.
-steam_session.c:1198	Connected; setting up the stream...
-steam_session.c:1225	The PC ended the stream.
-steam_session.c:1241	The PC didn't answer the stream connection.
-steam_session.c:1245	The stream didn't start (Steam stopped answering during setup).
-steam_session.c:1249	Lost the connection to the PC.
-steam_session.c:1291	Your PC sent sound but no picture. Restart Steam on the PC, then try again.
+steam_session.c:289	Your PC sent sound but no picture. Restart Steam on the PC, then try again.
+steam_session.c:322	Connecting to the PC...
+steam_session.c:374	Couldn't compute the session token
+steam_session.c:384	Signing in to the stream...
+steam_session.c:397	The PC refused the stream's sign-in. Pair this 3DS again.
+steam_session.c:422	The PC can't stream H.264 video.
+steam_session.c:495	Couldn't send the stream settings
+steam_session.c:518	Streaming from your PC
+steam_session.c:830	Steam can't capture the PC screen. Check screen-sharing permissions.
+steam_session.c:1259	Connected; setting up the stream...
+steam_session.c:1290	The PC ended the stream.
+steam_session.c:1309	The PC didn't answer the stream connection. Check that its firewall allows Steam.
+steam_session.c:1314	The stream didn't start (Steam stopped answering during setup).
+steam_session.c:1318	Lost the connection to the PC.
 updater.c:24	-3DS/
 updater.c:170	Accept: application/vnd.github+json
 updater.c:170	X-GitHub-Api-Version: 2022-11-28
@@ -1358,19 +1358,19 @@ webrtc_transport.c:794	 (system default: every larger size was refused)
 webrtc_transport.c:919	a=candidate:9911 1 UDP 16777215 %s %d typ host
 webrtc_transport.c:943	Connecting to the Xbox
 webrtc_transport.c:953	Video %ux%u from the PC
-webrtc_transport.c:1003	Couldn't open the stream to the PC
-webrtc_transport.c:1194	c=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:%s\r\na=ice-pwd:%s\r\na=ice-options:trickle\r\na=fingerprint:sha-256 %s\r\na=setup:actpass\r\n
-webrtc_transport.c:1213	c=IN IP4 0.0.0.0\r\nb=AS:%u\r\nb=TIAS:%u\r\n%s
-webrtc_transport.c:1216	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e020
-webrtc_transport.c:1217	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
-webrtc_transport.c:1242	v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\n%sm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
-webrtc_transport.c:1274	Could not create/send WebRTC answer
-webrtc_transport.c:1282	a=general.serverBundlePort:
-webrtc_transport.c:1290	libpeer/SRTP initialization failed
-webrtc_transport.c:1329	Answer send failed: %.130s
-webrtc_transport.c:1343	Answer sent; ICE local %u/%u
-webrtc_transport.c:1375	candidate:%63s %u %15s %u %127s %u typ %31s
-webrtc_transport.c:1505	Input ready protocol v2 fallback
+webrtc_transport.c:1006	Couldn't open the stream to the PC
+webrtc_transport.c:1197	c=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:%s\r\na=ice-pwd:%s\r\na=ice-options:trickle\r\na=fingerprint:sha-256 %s\r\na=setup:actpass\r\n
+webrtc_transport.c:1216	c=IN IP4 0.0.0.0\r\nb=AS:%u\r\nb=TIAS:%u\r\n%s
+webrtc_transport.c:1219	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e020
+webrtc_transport.c:1220	level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f
+webrtc_transport.c:1245	v=0\r\no=- %lu 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0 1 2\r\na=msid-semantic: WMS *\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n%sa=mid:0\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\n%sm=video 9 UDP/TLS/RTP/SAVPF 102 103\r\n%sa=mid:1\r\na=recvonly\r\na=rtcp-mux\r\na=rtcp-rsize\r\na=rtpmap:102 H264/90000\r\na=rtcp-fb:102 nack\r\na=rtcp-fb:102 nack pli\r\na=rtcp-fb:102 ccm fir\r\na=fmtp:102 %s\r\na=rtpmap:103 rtx/90000\r\na=fmtp:103 apt=102\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n%sa=mid:2\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n
+webrtc_transport.c:1277	Could not create/send WebRTC answer
+webrtc_transport.c:1285	a=general.serverBundlePort:
+webrtc_transport.c:1293	libpeer/SRTP initialization failed
+webrtc_transport.c:1332	Answer send failed: %.130s
+webrtc_transport.c:1346	Answer sent; ICE local %u/%u
+webrtc_transport.c:1378	candidate:%63s %u %15s %u %127s %u typ %31s
+webrtc_transport.c:1508	Input ready protocol v2 fallback
 nvst_signal.c:205	NVIDIA removed signaling peer
 nvst_signal.c:205	NVIDIA signaling error (not transport)
 nvst_signal.c:214	NVIDIA sent BYE; offer=%lu bytes

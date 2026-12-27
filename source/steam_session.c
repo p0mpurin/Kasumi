@@ -46,11 +46,22 @@ enum {
 /* Steam starts video within a second of setup (StartVideoData). Report
  * CBU-4BE: a PC sent sound for 40 minutes and started video once, so the
  * player sat on "Starting the stream". After this long the session fails,
- * and Kasumi's automatic retry asks again with plainer settings. */
+ * and Kasumi's automatic retry asks again with other settings (PLANS). */
 #define NO_VIDEO_TIMEOUT_MS 20000
 
-/* Sessions in a row that got sound but no video. While set, the next
- * session leaves out the handheld form factor and the drawn-in pointer. */
+/* Report CBU-4BE's PC log showed every encoder failing in a loop, for Kasumi
+ * only. Which setting its encoders refuse isn't known, so the retries differ
+ * in the ones that reach them: the graphics card's encoder off (Steam's NVENC
+ * is known to fail on some drivers), then the 960x540 that GeForce NOW uses. */
+static const SteamStreamPlan PLANS[] = {
+    { 800, 480, false, false },
+    { 800, 480, true, true },
+    { 960, 540, true, false },
+};
+#define PLAN_COUNT (sizeof(PLANS) / sizeof(PLANS[0]))
+static unsigned g_plan;
+static uint32_t g_plan_host;
+/* Sessions in a row that got no picture. */
 static unsigned g_no_video_sessions;
 
 typedef struct {
@@ -115,9 +126,10 @@ struct SteamSession {
     /* Report CBU-4BE: audio for 40 minutes, video almost never. These say
      * what the PC sent that Kasumi didn't use, and where media went. */
     unsigned unhandled_logs, video_channel_packets, other_channel_packets, dropped_data_messages;
-    unsigned control_messages, video_wait_logs;
-    uint64_t streaming_at;
-    bool video_seen;
+    unsigned control_messages, video_wait_logs, video_starts, foreign_packets;
+    /* When the wait for a first picture began. */
+    uint64_t streaming_at, picture_wait_at;
+    char encoder[64];
     size_t video_part_bytes;
     uint64_t video_part_since;
     uint16_t video_next_slice, video_frame_id;
@@ -261,7 +273,32 @@ static void fail(SteamSession *s, const char *why)
     diagnostic_log("STEAM", "session failed: %s", why);
 }
 
+/* The PC accepted the stream, but no picture came: the next session asks for
+ * something else. */
+static void fail_no_picture(SteamSession *s, const char *how)
+{
+    const uint64_t waited = steam_now_ms() - s->streaming_at;
+    g_no_video_sessions++;
+    g_plan = (g_plan + 1) % PLAN_COUNT;
+    diagnostic_log("STEAM", "encoder=%s control=%u unused=%u audio=%u", s->encoder[0] ? s->encoder : "-",
+                   s->control_messages, s->unhandled_logs, s->stats.audio_packets);
+    diagnostic_flag("steam-no-video", "%s after %llus (run %u, %ux%u plain=%d software=%d starts=%u packets=%u)",
+                    how, (unsigned long long)(waited / 1000), g_no_video_sessions, s->config.width,
+                    s->config.height, s->config.plain, s->config.software, s->video_starts,
+                    s->video_channel_packets);
+    fail(s, "Your PC sent sound but no picture. Restart Steam on the PC, then try again.");
+}
+
 /* ---- Session setup ----------------------------------------------------------- */
+
+SteamStreamPlan steam_session_plan(uint32_t host_ip)
+{
+    if (host_ip != g_plan_host) {
+        g_plan_host = host_ip;
+        g_plan = g_no_video_sessions = 0;
+    }
+    return PLANS[g_plan];
+}
 
 SteamSession *steam_session_open(const SteamSessionConfig *config, const SteamSessionCallbacks *callbacks)
 {
@@ -429,18 +466,22 @@ static void on_negotiation_init(SteamSession *s, const uint8_t *data, size_t siz
              "\t\"VideoVendorID\"\t\"0\"\n\t\"VideoDeviceID\"\t\"0\"\n\t\"VideoRevision\"\t\"0\"\n"
              "\t\"VideoRAM\"\t\t\"0\"\n\t\"VideoDisplayX\"\t\"%u\"\n\t\"VideoDisplayY\"\t\"%u\"\n"
              "\t\"VideoDisplayNameID\"\t\"Kasumi\"\n}\n", c->width, c->height);
-    const bool compat = g_no_video_sessions > 0;
     pb_writer(&caps, caps_data, sizeof(caps_data));
     pb_string(&caps, 1, info);
     pb_bool(&caps, 2, true);
     pb_int(&caps, 3, (int)c->kbps);
     pb_int(&caps, 4, (int)c->kbps * 2);
-    if (!compat) {
+    if (!c->plain) {
         /* The PC draws the mouse pointer into the picture: Steam otherwise
          * sends it apart (SetCursorImage) for the client to draw, and on the
          * desktop Kasumi showed no pointer at all. */
         pb_bool(&caps, 7, true);         /* disable_client_cursor */
         pb_int(&caps, 11, 1);            /* phone-sized: a handheld */
+    }
+    if (c->software) {
+        pb_bool(&caps, 8, true);         /* disable_intel_hardware_encoding */
+        pb_bool(&caps, 9, true);         /* disable_amd_hardware_encoding */
+        pb_bool(&caps, 10, true);        /* disable_nvidia_hardware_encoding */
     }
     if (opus) pb_varint(&caps, 14, 3);
     pb_varint(&caps, 15, 4);
@@ -449,8 +490,8 @@ static void on_negotiation_init(SteamSession *s, const uint8_t *data, size_t siz
     pb_message(&m, 1, &config);
     pb_message(&m, 2, &client);
     pb_message(&m, 3, &caps);
-    diagnostic_log("STEAM", "settings sent: %ux%u@%u %u kbps opus=%d hid=%d plain=%d", c->width, c->height, c->fps,
-                   c->kbps, opus, s->hid_supported, compat);
+    diagnostic_log("STEAM", "settings sent: %ux%u@%u %u kbps opus=%d hid=%d plain=%d software=%d", c->width, c->height,
+                   c->fps, c->kbps, opus, s->hid_supported, c->plain, c->software);
     if (!send_control(s, CTL_NEGOTIATION_SET_CONFIG, &m)) fail(s, "Couldn't send the stream settings");
 }
 
@@ -473,7 +514,7 @@ static void on_negotiation_set_config(SteamSession *s)
     pb_writer(&m, data, sizeof(data));
     send_control(s, CTL_NEGOTIATION_COMPLETE, &m);
     s->state = STEAM_SESSION_STREAMING;
-    s->streaming_at = steam_now_ms();
+    s->streaming_at = s->picture_wait_at = steam_now_ms();
     set_status(s, "Streaming from your PC");
     diagnostic_log("STEAM", "negotiation complete after %llu ms",
                    (unsigned long long)(steam_now_ms() - s->opened_at));
@@ -509,11 +550,9 @@ static void on_start_data(SteamSession *s, unsigned type, const uint8_t *data, s
         memset(s->video_slots, 0, sizeof(s->video_slots));
         s->stats.video_width = width;
         s->stats.video_height = height;
-        diagnostic_log("STEAM", "video channel=%u codec=%u %ux%u after %llu ms plain=%d", channel, codec, width, height,
-                       (unsigned long long)(s->streaming_at ? steam_now_ms() - s->streaming_at : 0),
-                       g_no_video_sessions > 0);
-        g_no_video_sessions = 0;
-        s->video_seen = true;
+        diagnostic_log("STEAM", "video channel=%u codec=%u %ux%u after %llu ms", channel, codec, width, height,
+                       (unsigned long long)(s->streaming_at ? steam_now_ms() - s->streaming_at : 0));
+        s->video_starts++;
         if (s->cb.video_start) s->cb.video_start(s->cb.user, width, height);
         uint8_t message[48];
         PbWriter m;
@@ -777,6 +816,7 @@ static void on_control(SteamSession *s, const uint8_t *message, size_t size)
             if (f.field == 1 && f.type == PB_BYTES) pb_copy_string(&f, text, sizeof(text));
         diagnostic_log("STEAM", "%s %s", type == CTL_SET_TITLE ? "title" : "encoder", text);
         if (type == CTL_VIDEO_ENCODER_INFO) {
+            snprintf(s->encoder, sizeof(s->encoder), "%s", text);
             const bool placeholder = strstr(text, "Black Frame") != NULL;
             /* Back to the picture: start again at its keyframe. */
             if (s->placeholder && !placeholder) {
@@ -936,7 +976,12 @@ static bool append_video_part(SteamSession *s, const VideoPart *part)
     if (part->last && (flags & VF_SUBFRAME_ADVANCE)) s->video_next_slice = (uint16_t)(part->last + 1u);
     if (flags & VF_KEYFRAME) s->frame_key = true;
     if (flags & VF_FRAME_FINISH) {
-        s->stats.video_frames++;
+        if (!s->stats.video_frames++) {
+            diagnostic_log("STEAM", "first picture after %llu ms (%ux%u plain=%d software=%d)",
+                           (unsigned long long)(steam_now_ms() - s->streaming_at), s->config.width,
+                           s->config.height, s->config.plain, s->config.software);
+            g_no_video_sessions = 0;
+        }
         s->stats.video_bytes += s->frame_size;
         if (s->frame_key) s->stats.video_keyframes++;
         if (s->cb.video) s->cb.video(s->cb.user, s->frame, s->frame_size, s->frame_key);
@@ -1171,9 +1216,25 @@ int steam_session_receive(SteamSession *s)
 {
     uint8_t packet[2048];
     uint32_t from;
-    const int n = steam_udp_recv(s->sock, packet, sizeof(packet), &from, NULL);
+    uint16_t from_port;
+    const int n = steam_udp_recv(s->sock, packet, sizeof(packet), &from, &from_port);
     if (n <= 0) return n < 0 ? -1 : 0;
-    if (from != s->config.host_ip || n < HEADER_SIZE) return 1;
+    if (n < HEADER_SIZE) return 1;
+    if (from != s->config.host_ip) {
+        char ip[20];
+        steam_ip_format(from, ip, sizeof(ip));
+        if (s->foreign_packets++ < 4)
+            diagnostic_log("STEAM", "packet from another address %s:%u (type %u)", ip, from_port, packet[0] & 0x7f);
+        /* A PC on both cable and Wi-Fi can answer from its other address.
+         * Only an intact answer to our own connection, from the port the PC
+         * named, moves the session there; the rest of it is encrypted. */
+        if (s->state != STEAM_SESSION_CONNECTING || packet[0] != (0x80 | PKT_CONNECT_ACK) || packet[3] != s->cid ||
+            from_port != s->config.port || n < HEADER_SIZE + 4 ||
+            steam_crc32c(packet, (size_t)n - 4) != get32(packet + n - 4))
+            return 1;
+        diagnostic_log("STEAM", "the PC answers from %s", ip);
+        s->config.host_ip = from;
+    }
     s->stats.packets_in++;
     size_t size = (size_t)n;
     const bool has_crc = (packet[0] & 0x80) != 0;
@@ -1220,7 +1281,11 @@ int steam_session_receive(SteamSession *s)
             if (s->pending[i].used && s->pending[i].channel == channel) s->pending[i].sent_at = 0;
         break;
     case PKT_DISCONNECT:
-        if (s->state != STEAM_SESSION_FAILED) {
+        /* Steam gave up before its first picture: a failed start, not the
+         * player stopping the stream on the PC, so it is retried. */
+        if (s->state == STEAM_SESSION_STREAMING && !s->stats.video_frames && !s->placeholder) {
+            fail_no_picture(s, "disconnected");
+        } else if (s->state != STEAM_SESSION_FAILED) {
             s->state = STEAM_SESSION_CLOSED;
             set_status(s, "The PC ended the stream.");
             diagnostic_log("STEAM", "the PC disconnected");
@@ -1238,7 +1303,11 @@ void steam_session_tick(SteamSession *s)
     const uint64_t now = steam_now_ms();
     if (s->state == STEAM_SESSION_CONNECTING) {
         if (now - s->last_connect_at >= 100) send_connect(s);
-        if (now - s->opened_at > 10000) fail(s, "The PC didn't answer the stream connection.");
+        if (now - s->opened_at > 10000) {
+            diagnostic_log("STEAM", "no answer on port %u: packets=%u bad=%u from elsewhere=%u", s->config.port,
+                           s->stats.packets_in, s->stats.packets_bad, s->foreign_packets);
+            fail(s, "The PC didn't answer the stream connection. Check that its firewall allows Steam.");
+        }
         return;
     }
     if (s->state != STEAM_SESSION_STREAMING && now - s->opened_at > 20000) {
@@ -1273,22 +1342,23 @@ void steam_session_tick(SteamSession *s)
         p->sent_at = now;
         s->stats.resends++;
     }
-    if (s->state == STEAM_SESSION_STREAMING && !s->video_seen) {
-        /* Sound but no video: say what has come so far, then give up so the
-         * retry can ask again (see NO_VIDEO_TIMEOUT_MS). */
-        const uint64_t waited = now - s->streaming_at;
+    /* The placeholder has its own message, and the wait starts over after it. */
+    if (s->placeholder) s->picture_wait_at = now;
+    if (s->state == STEAM_SESSION_STREAMING && !s->stats.video_frames && !s->placeholder) {
+        /* Sound but no picture: say what has come so far, then give up so the
+         * retry can ask again (see NO_VIDEO_TIMEOUT_MS). StartVideo alone
+         * doesn't count: a PC whose encoder fails sends it, then nothing. */
+        const uint64_t waited = now - s->picture_wait_at;
         if ((s->video_wait_logs == 0 && waited >= 5000) || (s->video_wait_logs == 1 && waited >= 15000)) {
             s->video_wait_logs++;
-            diagnostic_log("STEAM", "no video yet after %llu s: control=%u unused=%u audio=%u packets=%u other=%u act=%d",
-                           (unsigned long long)(waited / 1000), s->control_messages, s->unhandled_logs,
-                           s->stats.audio_packets, s->stats.packets_in, s->other_channel_packets, s->activity);
+            diagnostic_log("STEAM", "no picture yet after %llu s: starts=%u videoPackets=%u other=%u act=%d",
+                           (unsigned long long)(waited / 1000), s->video_starts, s->video_channel_packets,
+                           s->other_channel_packets, s->activity);
+            diagnostic_log("STEAM", "control=%u unused=%u audio=%u packets=%u", s->control_messages,
+                           s->unhandled_logs, s->stats.audio_packets, s->stats.packets_in);
         }
         if (waited >= NO_VIDEO_TIMEOUT_MS) {
-            g_no_video_sessions++;
-            diagnostic_flag("steam-no-video", "sound, no StartVideo after %llus (run %u, control=%u unused=%u audio=%u)",
-                            (unsigned long long)(waited / 1000), g_no_video_sessions,
-                            s->control_messages, s->unhandled_logs, s->stats.audio_packets);
-            fail(s, "Your PC sent sound but no picture. Restart Steam on the PC, then try again.");
+            fail_no_picture(s, s->video_starts ? "started" : "not-started");
             return;
         }
     }
