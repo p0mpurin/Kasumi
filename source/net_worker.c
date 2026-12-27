@@ -105,6 +105,21 @@ static bool home_theme_download(GfnClient *c)
     return ok;
 }
 
+/* A failed GeForce NOW refresh leaves the saved library on screen, not an
+ * empty one. (Xbox also fails when its last console is gone.) */
+static bool fetch_library(void)
+{
+    if (gfn_fetch_library(&g_work)) {
+        game_art_prefetch(g_work.games, (unsigned)g_work.game_count);
+        return true;
+    }
+    if (steam_link_selected() || xcloud_selected() || !gfn_has_session(&g_work)) return false;
+    char why[sizeof(g_work.status)];
+    snprintf(why, sizeof(why), "%s", g_work.status);
+    if (gfn_library_load(&g_work)) snprintf(g_work.status, sizeof(g_work.status), "%s", why);
+    return false;
+}
+
 static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
 {
     switch (kind) {
@@ -115,10 +130,7 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
                             : GFN_AUTH_LOGGED_OUT;
         snprintf(g_work.status, sizeof(g_work.status), i18n_text("Sign-in cancelled"));
         return true;
-    case NET_JOB_LOAD_LIBRARY:
-        if (!gfn_fetch_library(&g_work)) return false;
-        game_art_prefetch(g_work.games, (unsigned)g_work.game_count);
-        return true;
+    case NET_JOB_LOAD_LIBRARY: return fetch_library();
     case NET_JOB_CONNECTION_TEST: {
         const bool ok = gfn_connection_test(&g_work);
         if (ok) {
@@ -138,8 +150,8 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
     case NET_JOB_UPDATE_CHECK: return updater_check(!strcmp(text, "beta"));
     case NET_JOB_UPDATE_INSTALL: return updater_install();
     case NET_JOB_LIBRARY_CACHED:
-        if (gfn_library_load(&g_work)) return true;
-        return gfn_fetch_library(&g_work);
+        if (!gfn_library_stale() && gfn_library_load(&g_work)) return true;
+        return fetch_library();
     case NET_JOB_SEARCH: return gfn_search_catalog(&g_work, text);
     case NET_JOB_START_SESSION:
         /* "retry": a timed retry while NVIDIA frees the slot. */

@@ -48,6 +48,8 @@ typedef struct {
      * account can't play it (free tier): launching it is refused. */
     bool premium;
     bool needs_paid;
+    /* NVIDIA listed it as in the account's library (any store). */
+    bool in_library;
 } GfnGame;
 
 /* A session in the way of a launch (SESSION_LIMIT_PER_DEVICE_EXCEEDED): the
@@ -174,6 +176,9 @@ bool gfn_library_load(GfnClient *client);
  * yet and how many games it has, and whether a game (any store) is in it. */
 bool gfn_library_known(unsigned *games);
 bool gfn_in_library(const GfnGame *game);
+/* A search showed a game the account has but the saved library doesn't: the
+ * library must be fetched again, not read from the SD card. */
+bool gfn_library_stale(void);
 /* Measure Wi-Fi, latency and throughput to NVIDIA (a few seconds). */
 bool gfn_connection_test(GfnClient *client);
 /* Remember the running session on the SD card (cleared when it stops), so a
