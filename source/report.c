@@ -16,6 +16,7 @@
 #include "diagnostic.h"
 #include "file_worker.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "launch_stats.h"
 
 /* Each log is capped (its end is kept): 6000 lines is well under this. */
@@ -87,7 +88,7 @@ static bool send_launches(void)
     http_response_free(&response);
     free(body);
     /* A service without /launches yet answers 404: keep them (capped). */
-    if (sent && (status == 200 || status == 400 || status == 413)) remove(LAUNCH_PENDING_PATH);
+    if (sent && (status == 200 || status == 400 || status == 413)) json_file_remove(LAUNCH_PENDING_PATH);
     diagnostic_log("REPORT", "launch records sent=%d http=%ld", sent, sent ? status : 0);
     return sent && status == 200;
 }
@@ -113,7 +114,7 @@ bool report_send_stats(void)
     /* Delivered, or refused as malformed: done. Anything else (no
      * connection, rate limit, a service without /stats yet) keeps it for a
      * later try; a newer session's summary replaces it anyway. */
-    if (sent && (status == 200 || status == 400 || status == 413)) remove(REPORT_STATS_PENDING_PATH);
+    if (sent && (status == 200 || status == 400 || status == 413)) json_file_remove(REPORT_STATS_PENDING_PATH);
     /* On the network worker: the card may be asked here. */
     g_pending = pending_on_card();
     diagnostic_log("REPORT", "session summary sent=%d http=%ld", sent, sent ? status : 0);

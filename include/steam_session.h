@@ -26,6 +26,7 @@ typedef struct {
     size_t key_size;
     uint64_t steamid;
     unsigned width, height, fps, kbps;
+    bool plain, software;   /* SteamStreamPlan */
 } SteamSessionConfig;
 
 typedef struct {
@@ -73,6 +74,16 @@ typedef struct {
     bool capture_unavailable;
 } SteamSessionStats;
 
+/* What to ask the PC for. Some PCs send sound but no picture; each session
+ * that ends that way moves on to the next plan, and the one that brings a
+ * picture is kept for that PC until Kasumi closes. */
+typedef struct {
+    unsigned width, height;
+    bool plain;      /* leave out the handheld form factor and drawn-in pointer */
+    bool software;   /* ask the PC not to encode on its graphics card */
+} SteamStreamPlan;
+SteamStreamPlan steam_session_plan(uint32_t host_ip);
+
 SteamSession *steam_session_open(const SteamSessionConfig *config, const SteamSessionCallbacks *callbacks);
 int steam_session_socket(const SteamSession *s);
 /* Reads and handles one datagram: 1 if one was handled, 0 if none waited. */
@@ -81,6 +92,8 @@ int steam_session_receive(SteamSession *s);
 void steam_session_tick(SteamSession *s);
 /* The controller's current state; sent when it changes. */
 void steam_session_set_pad(SteamSession *s, const SteamPad *pad);
+/* Lets go of everything at once (the caller is about to stop ticking). */
+void steam_session_release_pad(SteamSession *s);
 /* The decoder lost its place: ask for a keyframe. False if no video channel
  * exists yet, or another request was sent within the last 200 ms. */
 bool steam_session_request_keyframe(SteamSession *s);

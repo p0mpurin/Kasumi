@@ -8,6 +8,7 @@
 #include "app_paths.h"
 #include "diagnostic.h"
 #include "file_worker.h"
+#include "json_file.h"
 #include "http_client.h"
 
 #define QUEUE_ETA_PATH APP_DATA_DIR "/queue.json"
@@ -73,8 +74,7 @@ static void read_providers(json_t *providers)
 
 void queue_eta_load(void)
 {
-    json_error_t error;
-    json_t *root = json_load_file(QUEUE_ETA_PATH, 0, &error);
+    json_t *root = json_file_load(QUEUE_ETA_PATH);
     plat_lock(&g_lock);
     g_count = 0;
     if (json_is_object(root)) {

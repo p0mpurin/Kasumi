@@ -3,6 +3,7 @@
 #include "i18n.h"
 #include "app_paths.h"
 #include "http_client.h"
+#include "json_file.h"
 #include "diagnostic.h"
 #include "stream_profile.h"
 #include "regions.h"
@@ -23,7 +24,8 @@
 #define DATA_DIR APP_DATA_DIR
 static void active_clear(void);
 #define SESSION_PATH DATA_DIR "/gfn-session.json"
-#define SESSION_TMP DATA_DIR "/gfn-session.tmp"
+/* 1.3.0 and older left this behind when a save was cut off. */
+#define SESSION_OLD_TMP DATA_DIR "/gfn-session.tmp"
 #define DEVICE_PATH DATA_DIR "/device-id2.txt" /* see SESSION_DEVICE_PATH */
 #define ACTIVE_SESSION_PATH APP_DATA_DIR "/active-session.json"
 
@@ -107,17 +109,14 @@ static bool save_session(const GfnClient *client)
     provider_active(&provider);
     json_object_set_new(root, "provider", json_pack("{s:s,s:s,s:s,s:s}", "code", provider.code,
                                                     "name", provider.name, "idp", provider.idp, "url", provider.url));
-    const int result = json_dump_file(root, SESSION_TMP, JSON_COMPACT);
+    const bool ok = json_file_save(root, SESSION_PATH, JSON_COMPACT);
     json_decref(root);
-    if (result != 0) return false;
-    remove(SESSION_PATH);
-    return rename(SESSION_TMP, SESSION_PATH) == 0;
+    return ok;
 }
 
 static bool load_session(GfnClient *client)
 {
-    json_error_t error;
-    json_t *root = json_load_file(SESSION_PATH, 0, &error);
+    json_t *root = json_file_load(SESSION_PATH);
     if (!root) return false;
     copy_json_string(client->access_token, sizeof(client->access_token), root, "access_token");
     copy_json_string(client->refresh_token, sizeof(client->refresh_token), root, "refresh_token");
@@ -294,7 +293,11 @@ static bool request_tokens(GfnClient *client, const char *form, bool polling)
                             headers, ARRAY_SIZE(headers), form, 128 * 1024, &response);
         if ((sent && !token_status_transient(response.status)) || attempt == attempts) break;
         if (sent) http_response_free(&response);
-        plat_sleep_ns(attempt == 1 ? 500000000LL : 1500000000LL);
+        sent = false;
+        if (!http_wait_ms(attempt == 1 ? 500 : 1500)) {
+            snprintf(response.error, sizeof(response.error), "Cancelled");
+            break;
+        }
     }
     if (!sent) {
         g_token_transient = true;
@@ -645,6 +648,9 @@ const char *gfn_bearer_token(const GfnClient *client)
     return client->id_token[0] ? client->id_token : client->access_token;
 }
 
+static bool library_has(const GfnGame *game);
+static void library_mark_stale(void);
+
 static bool fetch_catalog(GfnClient *client, const char *search_query, bool owned_only)
 {
     client->game_count = 0;
@@ -715,7 +721,10 @@ static bool fetch_catalog(GfnClient *client, const char *search_query, bool owne
         "apps(vpcId:$vpcId,language:$locale,orderBy:$sortString,first:$fetchCount,after:$cursor,searchQuery:$searchString,filters:$filters){"
         APP_FIELDS "}}";
     #undef APP_FIELDS
-    char cursor[256] = "";
+    /* Opaque and of no promised length: a cut cursor would end the library
+     * at the first page. */
+    char cursor[2048] = "";
+    bool complete = true;
     unsigned returned = 0, skipped = 0;
     /* Membership: games for paid tiers only, and the ones this account
      * can't play. A free game marked unplayable means NVIDIA answered
@@ -802,6 +811,7 @@ static bool fetch_catalog(GfnClient *client, const char *search_query, bool owne
         if (!chosen) chosen = in_library ? in_library : launchable;
         GfnGame *game = &client->games[client->game_count];
         memset(game, 0, sizeof(*game));
+        game->in_library = in_library != NULL;
         snprintf(game->title, sizeof(game->title), "%s", json_string_value(title));
         snprintf(game->app_id, sizeof(game->app_id), "%s", json_string_value(id));
         if (chosen) {
@@ -855,12 +865,17 @@ static bool fetch_catalog(GfnClient *client, const char *search_query, bool owne
             if (json_is_string(image) && json_string_value(image)[0])
                 snprintf(game->wide_url, sizeof(game->wide_url), "%s", json_string_value(image));
         }
+        if (search_query && in_library && !library_has(game)) {
+            diagnostic_log("CATALOG", "%.60s is in the account's library but not in the saved one", game->title);
+            library_mark_stale();
+        }
         ++client->game_count;
     }
     json_t *next = json_is_object(page_info) ? json_object_get(page_info, "hasNextPage") : NULL;
     json_t *end = json_is_object(page_info) ? json_object_get(page_info, "endCursor") : NULL;
     const bool more = json_is_true(next) && json_is_string(end) && json_string_value(end)[0] &&
-                      strcmp(json_string_value(end), cursor) != 0;
+                      json_string_length(end) < sizeof(cursor) && strcmp(json_string_value(end), cursor) != 0;
+    complete = more || !json_is_true(next);
     if (more) snprintf(cursor, sizeof(cursor), "%s", json_string_value(end));
     json_decref(root);
     http_response_free(&response);
@@ -870,6 +885,7 @@ static bool fetch_catalog(GfnClient *client, const char *search_query, bool owne
     diagnostic_log("CATALOG", "%s returned=%u kept=%lu skippedNotInLibrary=%u total=%lu",
                    search_query ? "search" : "library", returned, (unsigned long)client->game_count,
                    skipped, (unsigned long)client->catalog_total);
+    if (!search_query && !complete) diagnostic_log("CATALOG", "library cut short: NVIDIA's next page can't be asked for");
     diagnostic_log("CATALOG", "membership premium=%u needsPaid=%u playable=%u unpersonal=%u", premium, needs_paid,
                    playable, unpersonal);
     if (unpersonal)
@@ -900,10 +916,10 @@ static bool fetch_catalog(GfnClient *client, const char *search_query, bool owne
 
 /* Which games the account has in its library, kept apart from the list on
  * screen (a search replaces that): hashes of every store ID. */
-#define LIBRARY_IDS_MAX (GFN_MAX_GAMES * 2)
+#define LIBRARY_IDS_MAX (GFN_MAX_GAMES * (1 + GFN_MAX_VARIANTS))
 static uint32_t g_library_ids[LIBRARY_IDS_MAX];
 static unsigned g_library_id_count, g_library_games;
-static bool g_library_known;
+static bool g_library_known, g_library_is_stale;
 static PlatLock g_library_lock = PLAT_LOCK_INIT;
 
 static uint32_t id_hash(const char *id)
@@ -915,16 +931,14 @@ static uint32_t id_hash(const char *id)
 
 static void library_remember(const GfnClient *client)
 {
-    uint32_t ids[LIBRARY_IDS_MAX];
     unsigned count = 0;
+    plat_lock(&g_library_lock);
     for (size_t i = 0; i < client->game_count; ++i) {
         const GfnGame *g = &client->games[i];
-        if (count < LIBRARY_IDS_MAX && g->app_id[0]) ids[count++] = id_hash(g->app_id);
-        for (unsigned v = 0; v < g->variant_count && count < LIBRARY_IDS_MAX; ++v)
-            ids[count++] = id_hash(g->variants[v].id);
+        if (g->app_id[0]) g_library_ids[count++] = id_hash(g->app_id);
+        for (unsigned v = 0; v < g->variant_count; ++v)
+            g_library_ids[count++] = id_hash(g->variants[v].id);
     }
-    plat_lock(&g_library_lock);
-    memcpy(g_library_ids, ids, count * sizeof(ids[0]));
     g_library_id_count = count;
     g_library_games = (unsigned)client->game_count;
     g_library_known = true;
@@ -940,9 +954,8 @@ bool gfn_library_known(unsigned *games)
     return known;
 }
 
-bool gfn_in_library(const GfnGame *game)
+static bool library_has(const GfnGame *game)
 {
-    if (!game) return false;
     uint32_t wanted[1 + GFN_MAX_VARIANTS];
     unsigned n = 0;
     wanted[n++] = id_hash(game->app_id);
@@ -954,6 +967,29 @@ bool gfn_in_library(const GfnGame *game)
             found = g_library_ids[i] == wanted[k];
     plat_unlock(&g_library_lock);
     return found;
+}
+
+/* NVIDIA's answer in a search wins: the saved library may be older than the
+ * account's last store sync. */
+bool gfn_in_library(const GfnGame *game)
+{
+    return game && (game->in_library || library_has(game));
+}
+
+static void library_mark_stale(void)
+{
+    plat_lock(&g_library_lock);
+    g_library_is_stale = true;
+    plat_unlock(&g_library_lock);
+}
+
+bool gfn_library_stale(void)
+{
+    if (steam_link_selected() || xcloud_selected()) return false;
+    plat_lock(&g_library_lock);
+    const bool stale = g_library_is_stale;
+    plat_unlock(&g_library_lock);
+    return stale;
 }
 
 /* The owned library is kept on the SD card so the next start shows it at
@@ -1102,6 +1138,11 @@ bool gfn_fetch_library(GfnClient *client)
         : xcloud_selected() ? !xcloud_fetch_library(client) : !fetch_catalog(client, NULL, true)) return false;
     client->library_saved_at = (int64_t)time(NULL);
     library_save(client);
+    if (!steam_link_selected() && !xcloud_selected()) {
+        plat_lock(&g_library_lock);
+        g_library_is_stale = false;
+        plat_unlock(&g_library_lock);
+    }
     return true;
 }
 
@@ -2011,7 +2052,7 @@ static bool cloudmatch_stop_anywhere(const CloudBases *bases, const char *id, co
 static void cloudmatch_wait_clear(const CloudBases *bases, const char **headers, size_t header_count)
 {
     for (int check = 1; check <= 8; ++check) {
-        plat_sleep_ns(3000000000LL);
+        if (!http_wait_ms(3000)) return;
         unsigned remaining = 0;
         for (unsigned i = 0; i < bases->base_count; ++i)
             remaining += cloudmatch_list_active(bases->bases[i], headers, header_count);
@@ -2300,7 +2341,11 @@ bool gfn_start_session(GfnClient *client, const GfnGame *game)
             break;
         http_response_free(&response);
         snprintf(client->status, sizeof(client->status), i18n_text("CloudMatch HTTP retry %d/3"), attempt + 1);
-        plat_sleep_ns((s64)attempt * 2000000000LL);
+        sent = false;
+        if (!http_wait_ms((unsigned)attempt * 2000)) {
+            snprintf(response.error, sizeof(response.error), "Cancelled");
+            break;
+        }
     }
     free(body);
     if (!sent) {
@@ -2748,8 +2793,7 @@ static void active_clear(void) { remove(ACTIVE_SESSION_PATH); }
 
 bool gfn_login_saved(void)
 {
-    struct stat st;
-    return stat(SESSION_PATH, &st) == 0;
+    return json_file_exists(SESSION_PATH);
 }
 
 bool gfn_active_exists(void)
@@ -2881,7 +2925,8 @@ void gfn_sign_out(GfnClient *client)
     } else if (xcloud_selected()) {
         xcloud_sign_out();
     } else {
-        remove(SESSION_PATH);
+        json_file_remove(SESSION_PATH);
+        remove(SESSION_OLD_TMP);
         provider_set_active(NULL);
         remove(LIBRARY_CACHE_PATH);
     }

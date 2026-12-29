@@ -9,6 +9,7 @@
 #include "app_paths.h"
 #include "diagnostic.h"
 #include "file_worker.h"
+#include "json_file.h"
 
 #define NET_MEMORY_PATH APP_DATA_DIR "/network-memory.json"
 #define NET_MEMORY_DAYS 14
@@ -44,8 +45,7 @@ static json_t *g_root;
 void net_memory_load(void)
 {
     if (g_root) return;
-    json_error_t error;
-    g_root = json_load_file(NET_MEMORY_PATH, 0, &error);
+    g_root = json_file_load(NET_MEMORY_PATH);
     if (!json_is_object(g_root)) {
         json_decref(g_root);
         g_root = json_object();

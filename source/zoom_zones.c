@@ -7,6 +7,7 @@
 
 #include "app_paths.h"
 #include "file_worker.h"
+#include "json_file.h"
 
 #define ZONES_PATH APP_DATA_DIR "/zones.json"
 
@@ -21,8 +22,7 @@ static json_t *g_root;
 static json_t *zones_root(void)
 {
     if (!g_root) {
-        json_error_t error;
-        g_root = json_load_file(ZONES_PATH, 0, &error);
+        g_root = json_file_load(ZONES_PATH);
         if (!json_is_object(g_root)) {
             json_decref(g_root);
             g_root = json_object();

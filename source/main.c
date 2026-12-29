@@ -412,6 +412,15 @@ static void launch_game(const GfnGame *game)
     if (g_app.settings.voice_cues) menu_audio_cue(MENU_CUE_ITTERASSHAI);
 }
 
+/* Lets go of a mouse button. False when it couldn't be sent and the PC
+ * still holds it: the caller tries again. */
+static bool mouse_release(bool right)
+{
+    const bool sent = right ? webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, false)
+                            : webrtc_transport_mouse_button(&g_transport, false);
+    return sent || !g_transport.peer || !g_transport.input_ready;
+}
+
 static void release_stream_input(void)
 {
     if (g_mouse_a_held || g_mouse_tap_held) webrtc_transport_mouse_button(&g_transport, false);
@@ -1312,32 +1321,21 @@ static void picture_touch_end(void)
 
 static void update_pointer_click(u32 down, u32 held)
 {
-    if (g_mouse_tap_held && plat_time_ms() >= g_mouse_tap_release_at) {
-        webrtc_transport_mouse_button(&g_transport, false);
-        g_mouse_tap_held = false;
-    }
+    if (g_mouse_tap_held && plat_time_ms() >= g_mouse_tap_release_at) g_mouse_tap_held = !mouse_release(false);
     const bool can_click = g_app.view == VIEW_STREAM && g_transport.pointer_mode &&
                            !g_transport.keyboard_mode && !g_app.stream_menu && !g_app.controls_open &&
                            g_app.modal == MODAL_NONE && g_transport.input_ready;
     /* Steam Link: B is the right button (GeForce NOW's mouse has only the left). */
     static bool b_held;
-    if (b_held && (!can_click || !(held & PLAT_KEY_B))) {
-        webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, false);
-        b_held = false;
-    }
+    if (b_held && (!can_click || !(held & PLAT_KEY_B))) b_held = !mouse_release(true);
     if (can_click && g_transport.steam && (down & PLAT_KEY_B) && !b_held)
         b_held = webrtc_transport_mouse_button_id(&g_transport, STEAM_MOUSE_RIGHT, true);
     if (g_mouse_a_held && (!can_click || !(held & PLAT_KEY_A)) &&
-        (!can_click || plat_time_ms() >= g_mouse_a_min_release_at)) {
-        webrtc_transport_mouse_button(&g_transport, false);
-        g_mouse_a_held = false;
-    }
+        (!can_click || plat_time_ms() >= g_mouse_a_min_release_at))
+        g_mouse_a_held = !mouse_release(false);
     if (can_click && (down & PLAT_KEY_A) && !g_mouse_a_held) {
-        if (g_mouse_tap_held) {
-            webrtc_transport_mouse_button(&g_transport, false);
-            g_mouse_tap_held = false;
-        }
-        g_mouse_a_held = webrtc_transport_mouse_button(&g_transport, true);
+        if (g_mouse_tap_held) g_mouse_tap_held = !mouse_release(false);
+        g_mouse_a_held = !g_mouse_tap_held && webrtc_transport_mouse_button(&g_transport, true);
         if (g_mouse_a_held) g_mouse_a_min_release_at = plat_time_ms() + 55;
     }
     if (!can_click) g_touchpad_active = false;
@@ -3440,8 +3438,10 @@ static void stats_tick(void)
     if (submit_job(NET_JOB_SEND_STATS, NULL, NULL, NULL)) g_stats_inflight = true;
 }
 
-/* Libraries saved before beta.30 have no wide art (shortcut banners), and
- * nobody presses Y to refresh: do it once, quietly, when the menus are idle. */
+/* Nobody presses Y to refresh, so do it once, when the menus are idle, if the
+ * saved library is a day old (games bought or synced since are missing) or
+ * from before beta.30 (no wide art for shortcut banners). */
+#define LIBRARY_MAX_AGE (24 * 60 * 60)
 static bool g_library_upgrade;
 static u64 g_shortcut_launch_at;
 
@@ -3457,7 +3457,7 @@ static void library_upgrade_tick(void)
         g_app.guide_page >= 0)
         return;
     g_library_upgrade = false;
-    diagnostic_log("APP", "refreshing a library saved without wide art");
+    diagnostic_log("APP", "refreshing an old saved library");
     load_library();
 }
 
@@ -4184,6 +4184,10 @@ int main(int argc, char **argv)
         for (size_t i = 0; i < g_client.game_count && g_library_upgrade; ++i)
             if (g_client.games[i].wide_url[0]) g_library_upgrade = false;
         if (xcloud_selected() && !xbox_consoles_live() && xbox_consoles_list(NULL, 0) == 0)
+            g_library_upgrade = true;
+        /* GeForce NOW only: Steam Link's list needs the PC to be on, and a
+         * failed Xbox refresh can drop games from the saved list. */
+        if (!steam_link_selected() && !xcloud_selected() && (int64_t)time(NULL) - g_client.library_saved_at > LIBRARY_MAX_AGE)
             g_library_upgrade = true;
     }
     if (!gfn_input_self_test()) {

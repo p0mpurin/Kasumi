@@ -260,6 +260,11 @@ static int sctp_record_open(Sctp* sctp, uint16_t sid, const char* data, size_t l
 /* Kasumi: Xbox Cloud Gaming's JSON messages run to ~400 bytes (build 124:
  * "rtx_oversize bytes=196" on its screen-size message). */
 #define SCTP_RTX_PACKET_MAX 512
+/* Kasumi: controller states may fill this much of the queue; the rest is
+ * for what must arrive (clicks, keys, messages). */
+#define SCTP_RTX_LOSSY_MAX 192
+/* Longest wait before a chunk is sent again. */
+#define SCTP_RTX_WAIT_MAX_MS 1000
 
 typedef struct {
   uint32_t tsn;
@@ -298,6 +303,9 @@ typedef struct SctpRetransmitQueue {
   int have_adv, have_peer_cum;
   uint32_t adv_point, peer_cum, fwd_sent_ms;
   uint32_t abandoned, fwd_sent;
+  /* Chunks given up behind one that must still arrive, up to hole_end. */
+  int holes;
+  uint32_t hole_end;
 } SctpRetransmitQueue;
 
 static SctpRetransmitQueue* sctp_rtx(Sctp* sctp) {
@@ -421,7 +429,7 @@ static void sctp_rtx_ack(Sctp* sctp, const SctpSackChunk* sack, size_t chunk_len
 /* Called from sctp_tick: resend chunks the peer has not acknowledged. */
 static void sctp_rtx_tick(Sctp* sctp) {
   SctpRetransmitQueue* q = sctp->rtx;
-  if (!q || q->disabled || !q->count || !sctp->dtls_srtp)
+  if (!q || q->disabled || (!q->count && !q->holes) || !sctp->dtls_srtp)
     return;
   const uint32_t now = ports_get_monotonic_time();
   if ((uint32_t)(now - q->last_scan_ms) < 20)
@@ -453,6 +461,27 @@ static void sctp_rtx_tick(Sctp* sctp) {
       last = p->tsn;
       ++n;
     }
+    /* A reliable chunk at the front (a keyframe request made during a
+     * freeze) can't be skipped, and the states behind it filled the queue
+     * until new input was refused. Drop the overdue ones from behind it too:
+     * once it is acknowledged, FORWARD-TSN covers the holes. */
+    if (q->count - n > SCTP_RTX_SLOTS / 4) {
+      unsigned kept = n;
+      for (unsigned i = n; i < q->count; i++) {
+        const SctpRtxPacket* p = sctp_rtx_at(q, i);
+        if (p->acked || (p->lossy && (uint32_t)(now - p->first_ms) >= rto)) {
+          if (!p->acked)
+            q->abandoned++;
+          q->holes = 1;
+          q->hole_end = p->tsn;
+          continue;
+        }
+        if (kept != i)
+          *sctp_rtx_at(q, kept) = *p;
+        kept++;
+      }
+      q->count = kept;
+    }
     if (n) {
       q->head = (q->head + n) % SCTP_RTX_SLOTS;
       q->count -= n;
@@ -467,6 +496,18 @@ static void sctp_rtx_tick(Sctp* sctp) {
         q->stall_logged = 0;
       }
     }
+    /* Everything before the first chunk still waiting is acknowledged or
+     * given up. */
+    if (q->holes) {
+      const uint32_t before = q->count ? sctp_rtx_at(q, 0)->tsn - 1 : q->hole_end;
+      if (!q->have_adv || (int32_t)(before - q->adv_point) > 0) {
+        q->adv_point = before;
+        q->have_adv = 1;
+        q->fwd_sent_ms = now - 10000;
+      }
+      if ((int32_t)(before - q->hole_end) >= 0)
+        q->holes = 0;
+    }
     /* Repeat the FORWARD-TSN until a SACK shows the peer moved past it. */
     if (q->have_adv && (!q->have_peer_cum || (int32_t)(q->peer_cum - q->adv_point) < 0) &&
         (uint32_t)(now - q->fwd_sent_ms) >= rto) {
@@ -476,15 +517,17 @@ static void sctp_rtx_tick(Sctp* sctp) {
         sctp_diag_log("fwd_tsn adv=%u peerCum=%u abandoned=%u sent=%u", q->adv_point, q->peer_cum,
                       q->abandoned, q->fwd_sent);
     }
-    if (!q->count)
-      return;
   }
+  if (!q->count)
+    return;
   unsigned sent = 0;
   for (unsigned i = 0; i < q->count && sent < 8; i++) {
     SctpRtxPacket* p = sctp_rtx_at(q, i);
     if (p->acked || (forward && p->lossy))
       continue;
-    const uint32_t wait = rto << (p->tries < 3 ? p->tries : 3);
+    uint32_t wait = rto << (p->tries < 3 ? p->tries : 3);
+    if (wait > SCTP_RTX_WAIT_MAX_MS)
+      wait = SCTP_RTX_WAIT_MAX_MS;
     if ((uint32_t)(now - p->sent_ms) < wait)
       continue;
     const int written = dtls_srtp_write(sctp->dtls_srtp, p->data, p->len);
@@ -577,7 +620,8 @@ static int sctp_outgoing_data_ex(Sctp* sctp, char* buf, size_t len, SctpDataPpid
     rtx->disabled = 1;
     rtx->count = 0;
   }
-  if (rtx && !rtx->disabled && rtx->count + fragments > SCTP_RTX_SLOTS) {
+  const unsigned room = lossy && rtx && rtx->ever_acked ? SCTP_RTX_LOSSY_MAX : SCTP_RTX_SLOTS;
+  if (rtx && !rtx->disabled && rtx->count + fragments > room) {
     if (rtx->full++ % 300 == 0)
       sctp_diag_log("rtx_full outstanding=%u dropped=%u", rtx->count, rtx->full);
     errno = EWOULDBLOCK;

@@ -352,7 +352,7 @@ bool steam_request_stream(const SteamIdentity *id, const uint8_t host_secret[32]
     pb_bool(&w, 11, true);
     pb_varint(&w, 13, host->client_id);
     pb_varint(&w, 14, 1);                   /* k_EStreamTransportUDP */
-    pb_varint(&w, 16, 1);                   /* k_EStreamDeviceFormFactorPhone: a handheld */
+    if (!req->plain) pb_varint(&w, 16, 1);  /* k_EStreamDeviceFormFactorPhone: a handheld */
     if (req->gameid) pb_varint(&w, 19, req->gameid);
     pb_int(&w, 20, req->stream_interface);
     if (req->fps) {

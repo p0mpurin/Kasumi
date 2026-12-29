@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "diagnostic.h"
+#include "json_file.h"
 
 enum { JOB_SAVE, JOB_APPEND, JOB_REMOVE };
 enum { QUEUE_MAX = 24, PATH_MAX_LENGTH = 96 };
@@ -41,21 +42,20 @@ static void run(Job *job)
     const u64 start = plat_time_ms();
     switch (job->kind) {
     case JOB_SAVE:
-        if (json_dump_file(job->data, job->path, job->flags) != 0) {
+        if (!json_file_save(job->data, job->path, job->flags)) {
             diagnostic_log("FILE", "could not write %s", base_name(job->path));
             ++g_failed_writes;
         }
         break;
     case JOB_APPEND: {
-        json_error_t error;
-        json_t *list = json_load_file(job->path, 0, &error);
+        json_t *list = json_file_load(job->path);
         if (!json_is_array(list)) {
             json_decref(list);
             list = json_array();
         }
         json_array_append(list, job->data);
         while (job->keep && json_array_size(list) > job->keep) json_array_remove(list, 0);
-        if (json_dump_file(list, job->path, job->flags) != 0) {
+        if (!json_file_save(list, job->path, job->flags)) {
             diagnostic_log("FILE", "could not write %s", base_name(job->path));
             ++g_failed_writes;
         }
@@ -63,7 +63,7 @@ static void run(Job *job)
         break;
     }
     case JOB_REMOVE:
-        remove(job->path);
+        json_file_remove(job->path);
         break;
     }
     const u64 took = plat_time_ms() - start;

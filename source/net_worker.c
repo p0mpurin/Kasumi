@@ -71,6 +71,18 @@ static void publish(void)
 #define HOME_THEME_DIR "sdmc:/Themes"
 #define HOME_THEME_PATH HOME_THEME_DIR "/Kasumi Theme.zip"
 
+/* A new session was made. Cancelled at the last moment, it is ended again:
+ * it would hold the account's slot with nobody playing. */
+static bool keep_launch(const GfnGame *game)
+{
+    gfn_active_save(&g_work, game);
+    if (!http_cancelled() || g_quit) return true;
+    diagnostic_log("WORKER", "launch cancelled after the session was made: ending it");
+    http_cancel_clear();
+    if (!gfn_stop_session(&g_work)) g_work.session_state = GFN_SESSION_ERROR;
+    return false;
+}
+
 static bool home_theme_download(GfnClient *c)
 {
     HttpResponse r;
@@ -105,6 +117,21 @@ static bool home_theme_download(GfnClient *c)
     return ok;
 }
 
+/* A failed GeForce NOW refresh leaves the saved library on screen, not an
+ * empty one. (Xbox also fails when its last console is gone.) */
+static bool fetch_library(void)
+{
+    if (gfn_fetch_library(&g_work)) {
+        game_art_prefetch(g_work.games, (unsigned)g_work.game_count);
+        return true;
+    }
+    if (steam_link_selected() || xcloud_selected() || !gfn_has_session(&g_work)) return false;
+    char why[sizeof(g_work.status)];
+    snprintf(why, sizeof(why), "%s", g_work.status);
+    if (gfn_library_load(&g_work)) snprintf(g_work.status, sizeof(g_work.status), "%s", why);
+    return false;
+}
+
 static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
 {
     switch (kind) {
@@ -115,10 +142,7 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
                             : GFN_AUTH_LOGGED_OUT;
         snprintf(g_work.status, sizeof(g_work.status), i18n_text("Sign-in cancelled"));
         return true;
-    case NET_JOB_LOAD_LIBRARY:
-        if (!gfn_fetch_library(&g_work)) return false;
-        game_art_prefetch(g_work.games, (unsigned)g_work.game_count);
-        return true;
+    case NET_JOB_LOAD_LIBRARY: return fetch_library();
     case NET_JOB_CONNECTION_TEST: {
         const bool ok = gfn_connection_test(&g_work);
         if (ok) {
@@ -138,15 +162,14 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
     case NET_JOB_UPDATE_CHECK: return updater_check(!strcmp(text, "beta"));
     case NET_JOB_UPDATE_INSTALL: return updater_install();
     case NET_JOB_LIBRARY_CACHED:
-        if (gfn_library_load(&g_work)) return true;
-        return gfn_fetch_library(&g_work);
+        if (!gfn_library_stale() && gfn_library_load(&g_work)) return true;
+        return fetch_library();
     case NET_JOB_SEARCH: return gfn_search_catalog(&g_work, text);
     case NET_JOB_START_SESSION:
         /* "retry": a timed retry while NVIDIA frees the slot. */
         g_work.limit_quiet = !strcmp(text, "retry");
-        if (!gfn_start_session(&g_work, game)) return false;
-        gfn_active_save(&g_work, game);
-        return true;
+        if (http_cancelled()) return false;
+        return gfn_start_session(&g_work, game) && keep_launch(game);
     case NET_JOB_RESUME_CHECK: return gfn_resume_check(&g_work);
     case NET_JOB_SEND_REPORT: return report_send(text);
     case NET_JOB_SEND_STATS: return report_send_stats();
@@ -161,9 +184,7 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
             return false;
         }
         publish();
-        if (!gfn_start_session(&g_work, game)) return false;
-        gfn_active_save(&g_work, game);
-        return true;
+        return gfn_start_session(&g_work, game) && keep_launch(game);
     case NET_JOB_START_SIGNAL: {
         g_signal_starting = true;
         const bool ok = steam_link_selected() ? steam_link_signal_start(g_signal, &g_work)
@@ -178,9 +199,7 @@ static bool run_job(NetJobKind kind, const char *text, const GfnGame *game)
         gfn_active_save(&g_work, game);
         return true;
     case NET_JOB_END_CONFLICT:
-        if (!gfn_end_conflict(&g_work, game)) return false;
-        gfn_active_save(&g_work, game);
-        return true;
+        return gfn_end_conflict(&g_work, game) && keep_launch(game);
     case NET_JOB_RECOVER: return gfn_recover_session(&g_work, game);
     case NET_JOB_KEEP_LOGIN: return gfn_keep_login(&g_work);
     case NET_JOB_SHORTCUT: return shortcut_work();
@@ -219,7 +238,9 @@ static void worker_main(void *arg)
         g_pending = NET_JOB_NONE;
         if (kind != NET_JOB_NONE) {
             g_running = kind;
-            g_cancelled = false;
+        } else if (g_running == NET_JOB_NONE && !g_quit) {
+            /* A cancel that came just after its job ended. */
+            http_cancel_clear();
         }
         plat_unlock(&g_lock);
 
@@ -232,6 +253,8 @@ static void worker_main(void *arg)
             g_result.kind = kind;
             g_result.ok = ok;
             g_result.cancelled = g_cancelled;
+            g_cancelled = false;
+            if (!g_quit) http_cancel_clear();
             ++g_result.serial;
             g_running = NET_JOB_NONE;
             plat_unlock(&g_lock);
@@ -279,8 +302,10 @@ bool net_worker_start(const GfnClient *client, NvstSignal *signal)
 void net_worker_stop(void)
 {
     if (!g_thread) return;
+    plat_lock(&g_lock);
     g_quit = true;
     http_cancel();
+    plat_unlock(&g_lock);
     plat_thread_join(g_thread);
     g_thread = NULL;
 }
@@ -293,6 +318,10 @@ bool net_worker_submit(NetJobKind kind, const char *text, const GfnGame *game)
         g_pending = kind;
         snprintf(g_pending_text, sizeof(g_pending_text), "%s", text ? text : "");
         if (game) memcpy(&g_pending_game, game, sizeof(g_pending_game));
+        /* Cleared here, not when the worker picks the job up: a cancel in
+         * between counts for this job. */
+        g_cancelled = false;
+        http_cancel_clear();
         /* Report busy immediately, before the worker picks the job up. */
         g_running = kind;
     }
@@ -306,8 +335,10 @@ bool net_worker_signal_starting(void) { return g_signal_starting; }
 
 void net_worker_cancel(void)
 {
+    plat_lock(&g_lock);
     g_cancelled = true;
     http_cancel();
+    plat_unlock(&g_lock);
     steam_link_cancel();
 }
 
