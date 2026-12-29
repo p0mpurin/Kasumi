@@ -2,6 +2,7 @@
 #include "video_wiiu.h"
 #include "platform.h"
 #include "diagnostic.h"
+#include "h264_sps.h"
 #include "screenshot.h"
 
 #include <coreinit/cache.h>
@@ -131,21 +132,12 @@ static void on_output(H264DecodeOutput *output)
         for (int f = 0; f < FRAMES; ++f)
             if (result->framebuffer == g_frames[f]) index = f;
         if (index < 0) continue;
-        bool bt709 = g_height >= 720, full_range = false;
-        const H264DecodedVuiParameters *vui = result->vui_parameters_present_flag ? result->vui_parameters : NULL;
-        if (vui && vui->video_signal_type_present_flag) {
-            full_range = vui->video_full_range_flag;
-            if (vui->colour_description_present_flag && vui->matrix_coefficients != 2)
-                bt709 = vui->matrix_coefficients == 1;
-        }
         const unsigned w = g_visible_w ? g_visible_w : g_width, h = g_visible_h ? g_visible_h : g_height;
         plat_lock(&g_frame_lock);
         g_ready = index;
         g_ready_fresh = true;
         g_pic_w = w <= g_width ? w : g_width;
         g_pic_h = h <= g_height ? h : g_height;
-        g_bt709 = bt709;
-        g_full_range = full_range;
         plat_unlock(&g_frame_lock);
         if (++g_decoded % 60 == 1) check_brightness(index);
     }
@@ -196,6 +188,12 @@ static void decoder_main(void *arg)
                 continue;
             }
             g_skip_to_idr = false;
+            unsigned matrix;
+            bool full_range;
+            if (h264_sps_colours(unit.data, unit.size, &matrix, &full_range)) {
+                g_bt709 = matrix == 2 ? g_height >= 720 : matrix == 1;
+                g_full_range = full_range;
+            }
             decode_unit(&unit);
             free(unit.data);
         }

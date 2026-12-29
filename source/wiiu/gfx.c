@@ -56,8 +56,8 @@ static const u32 VIDEO_CODE[] = {
     [64] = DOT4(0),         /* DOT4 R0.x, R2, C0 */
     DOT4(1),                /* DOT4 R0.y, R2, C1 */
     DOT4(2),                /* DOT4 R0.z, R2, C2 */
-    [96] = 0x00010010, 0xF017F002, 0x10800000, 0x00000000, /* SAMPLE R2.x__1, R1.xy, t0, s0 */
-    0x00010110, 0xF01C8E02, 0x10808000, 0x00000000,        /* SAMPLE R2._xy_, R1.xy, t1, s1 */
+    [96] = 0x00010010, 0xF01FF002, 0x10800000, 0x00000000, /* SAMPLE R2.x___, R1.xy, t0, s0 */
+    0x00010110, 0xF00C8E02, 0x10808000, 0x00000000,        /* SAMPLE R2._xyw, R1.xy, t1, s1; its map makes w 1 */
 };
 
 static GX2VertexShader g_vertex_shader;

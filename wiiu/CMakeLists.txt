@@ -20,9 +20,9 @@ foreach(line ${VERSION_LINES})
 endforeach()
 set(APP_VERSION "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_MICRO}${VERSION_SUFFIX}")
 
-file(GLOB SHARED_SOURCES "${ROOT}/source/*.c")
+file(GLOB SHARED_SOURCES CONFIGURE_DEPENDS "${ROOT}/source/*.c")
 list(FILTER SHARED_SOURCES EXCLUDE REGEX "webrtc_peer\\.c$")
-file(GLOB WIIU_SOURCES "${ROOT}/source/wiiu/*.c" "${ROOT}/source/wiiu/*.cpp")
+file(GLOB WIIU_SOURCES CONFIGURE_DEPENDS "${ROOT}/source/wiiu/*.c" "${ROOT}/source/wiiu/*.cpp")
 
 # Art, sounds and the CA bundle are linked in as they are, exposing
 # _binary_NAME_start / _end like the 3DS build's.
@@ -91,7 +91,7 @@ target_link_libraries(Kasumi
   -Wl,--start-group
   jansson_wiiu peer srtp2 onow_mbedtls onow_mbedx509 onow_mbedcrypto aecm
   kasumi_mbedcrypto curl mbedtls mbedx509 brotlidec brotlicommon opus
-  SDL2 freetype harfbuzz png bz2 z
+  freetype harfbuzz png bz2 z
   -Wl,--end-group
   stdc++ m)
 

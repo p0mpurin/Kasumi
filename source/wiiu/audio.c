@@ -1,18 +1,23 @@
 #include "platform.h"
 #include "diagnostic.h"
 
-#include <SDL2/SDL.h>
+#include <coreinit/cache.h>
 #include <malloc.h>
 #include <mic/mic.h>
+#include <sndcore2/core.h>
+#include <sndcore2/device.h>
+#include <sndcore2/voice.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* All of Kasumi's sound is mixed here (the 3DS's DSP does it in hardware):
- * SDL asks for 256-frame blocks at 48 kHz, and each channel is resampled and
- * added up. SDL plays them on the TV and the GamePad. Only SDL's audio is
- * used; the screens are gfx.c's. */
+ * each channel is resampled and added up into two endless loops, left and
+ * right, which the system plays on the TV and the GamePad. It takes 144
+ * frames every 3 ms and calls back; the mixer then fills up what is ahead. */
 #define OUT_RATE 48000
-#define GRAIN 256
+#define GRAIN 144
+#define RING (32 * GRAIN)
+#define AHEAD (5 * GRAIN) /* 15 ms */
 
 /* As ndsp's: free, waiting, playing, finished. */
 enum { BUF_FREE, BUF_QUEUED, BUF_PLAYING, BUF_DONE };
@@ -28,7 +33,6 @@ typedef struct {
 
 static Channel g_channels[PLAT_AUDIO_CHANNELS];
 static PlatLock g_lock = PLAT_LOCK_INIT;
-static SDL_AudioDeviceID g_device;
 
 static PlatAudioBuffer *next_of(PlatAudioBuffer *buffer) { return (PlatAudioBuffer *)buffer->voice.next; }
 
@@ -88,53 +92,135 @@ static void mix_channel(Channel *c, float *out)
     }
 }
 
-static void mix_block(void *context, Uint8 *stream, int bytes)
+static s16 *g_ring[2];
+static AXVoice *g_voices[2];
+static PlatEvent g_block_event;
+static PlatThread g_mixer;
+static volatile bool g_running;
+
+static void mix_block(u32 at)
 {
-    (void)context;
     static float mix[GRAIN * 2];
-    s16 *out = (s16 *)(void *)stream;
-    for (int left = bytes / (int)(GRAIN * 2 * sizeof(s16)); left > 0; --left, out += GRAIN * 2) {
-        memset(mix, 0, sizeof(mix));
-        plat_lock(&g_lock);
-        for (unsigned ch = 0; ch < PLAT_AUDIO_CHANNELS; ++ch) {
-            Channel *c = &g_channels[ch];
-            if (c->open && !c->paused && c->head) mix_channel(c, mix);
-        }
-        plat_unlock(&g_lock);
-        for (unsigned i = 0; i < GRAIN * 2; ++i) {
-            const float v = mix[i];
+    memset(mix, 0, sizeof(mix));
+    plat_lock(&g_lock);
+    for (unsigned ch = 0; ch < PLAT_AUDIO_CHANNELS; ++ch) {
+        Channel *c = &g_channels[ch];
+        if (c->open && !c->paused && c->head) mix_channel(c, mix);
+    }
+    plat_unlock(&g_lock);
+    for (unsigned side = 0; side < 2; ++side) {
+        s16 *out = g_ring[side] + at;
+        for (unsigned i = 0; i < GRAIN; ++i) {
+            const float v = mix[i * 2 + side];
             out[i] = (s16)(v > 32767.0f ? 32767 : v < -32768.0f ? -32768 : (int)v);
+        }
+        DCStoreRange(out, GRAIN * sizeof(*out));
+    }
+}
+
+static void on_ax_frame(void) { plat_event_signal(&g_block_event); }
+
+static void mixer_main(void *arg)
+{
+    (void)arg;
+    u32 write = AHEAD, wiped = 0; /* always at a block's start */
+    while (g_running) {
+        plat_event_wait_timeout(&g_block_event, 100000000LL);
+        AXVoiceOffsets offsets;
+        AXGetVoiceOffsets(g_voices[0], &offsets);
+        const u32 playing = offsets.currentOffset % RING / GRAIN * GRAIN;
+        /* What has played becomes silence, so that a late mixer leaves a gap
+         * and not old sound again. */
+        for (; wiped != playing; wiped = (wiped + GRAIN) % RING) {
+            for (unsigned side = 0; side < 2; ++side) {
+                memset(g_ring[side] + wiped, 0, GRAIN * sizeof(s16));
+                DCStoreRange(g_ring[side] + wiped, GRAIN * sizeof(s16));
+            }
+            /* Too late: the reader caught up with the writer. */
+            if (wiped == write) write = (playing + GRAIN) % RING;
+        }
+        while ((write + RING - playing) % RING <= AHEAD) {
+            mix_block(write);
+            write = (write + GRAIN) % RING;
         }
     }
 }
 
+static AXVoice *start_voice(unsigned side)
+{
+    AXVoice *voice = AXAcquireVoice(31, NULL, NULL);
+    if (!voice) return NULL;
+    AXVoiceBegin(voice);
+    AXSetVoiceType(voice, 0);
+    AXVoiceOffsets offsets = { AX_VOICE_FORMAT_LPCM16, AX_VOICE_LOOP_ENABLED, 0, RING - 1, 0, g_ring[side] };
+    AXSetVoiceOffsets(voice, &offsets);
+    AXSetVoiceSrcType(voice, AX_VOICE_SRC_TYPE_NONE);
+    AXSetVoiceSrcRatio(voice, 1.0f);
+    AXVoiceVeData volume = { 0x8000, 0 };
+    AXSetVoiceVe(voice, &volume);
+    AXVoiceDeviceMixData speakers[6];
+    memset(speakers, 0, sizeof(speakers));
+    speakers[side].bus[0].volume = 0x8000;
+    AXSetVoiceDeviceMix(voice, AX_DEVICE_TYPE_TV, 0, speakers);
+    AXSetVoiceDeviceMix(voice, AX_DEVICE_TYPE_DRC, 0, speakers);
+    AXSetVoiceState(voice, AX_VOICE_STATE_PLAYING);
+    AXVoiceEnd(voice);
+    return voice;
+}
+
 bool plat_audio_init(void)
 {
-    SDL_AudioSpec want, have;
-    memset(&want, 0, sizeof(want));
-    want.freq = OUT_RATE;
-    want.format = AUDIO_S16SYS;
-    want.channels = 2;
-    want.samples = GRAIN;
-    want.callback = mix_block;
-    if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) g_device = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
-    if (!g_device) {
-        diagnostic_log("AUDIO", "no output (%s): playing without sound", SDL_GetError());
-        return false;
+    if (g_running) return true;
+    const char *problem = "no memory";
+    for (unsigned side = 0; side < 2; ++side) {
+        if (!g_ring[side]) g_ring[side] = memalign(0x40, RING * sizeof(s16));
+        if (!g_ring[side]) goto failed;
+        memset(g_ring[side], 0, RING * sizeof(s16));
+        DCStoreRange(g_ring[side], RING * sizeof(s16));
     }
-    SDL_PauseAudioDevice(g_device, 0);
-    diagnostic_log("AUDIO", "mixer ready 48k stereo, %u-frame blocks", (unsigned)have.samples);
+    if (!AXIsInit()) {
+        AXInitParams params;
+        memset(&params, 0, sizeof(params));
+        params.renderer = AX_INIT_RENDERER_48KHZ;
+        params.pipeline = AX_INIT_PIPELINE_SINGLE;
+        AXInitWithParams(&params);
+    }
+    problem = "no voices";
+    if (!(g_voices[0] = start_voice(0)) || !(g_voices[1] = start_voice(1))) goto failed;
+    plat_event_init(&g_block_event, false);
+    g_running = true;
+    problem = "no thread";
+    g_mixer = plat_thread_create(mixer_main, NULL, 0, 0x18, PLAT_CORE_ANY, false);
+    if (!g_mixer) goto failed;
+    AXRegisterAppFrameCallback(on_ax_frame);
+    diagnostic_log("AUDIO", "mixer ready 48k stereo, %u-frame blocks", GRAIN);
     return true;
+failed:
+    g_running = false;
+    diagnostic_log("AUDIO", "no output (%s): playing without sound", problem);
+    for (unsigned side = 0; side < 2; ++side) {
+        if (g_voices[side]) AXFreeVoice(g_voices[side]);
+        g_voices[side] = NULL;
+    }
+    if (AXIsInit()) AXQuit();
+    return false;
 }
 
 bool plat_audio_firmware_missing(void) { return false; }
 
 void plat_audio_exit(void)
 {
-    if (!g_device) return;
-    SDL_CloseAudioDevice(g_device);
-    SDL_QuitSubSystem(SDL_INIT_AUDIO);
-    g_device = 0;
+    if (!g_running) return;
+    AXDeregisterAppFrameCallback(on_ax_frame);
+    g_running = false;
+    plat_event_signal(&g_block_event);
+    plat_thread_join(g_mixer);
+    g_mixer = NULL;
+    for (unsigned side = 0; side < 2; ++side) {
+        AXFreeVoice(g_voices[side]);
+        g_voices[side] = NULL;
+    }
+    AXQuit();
     plat_lock(&g_lock);
     for (unsigned ch = 0; ch < PLAT_AUDIO_CHANNELS; ++ch) drop_queue(&g_channels[ch]);
     plat_unlock(&g_lock);
