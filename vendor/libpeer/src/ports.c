@@ -12,7 +12,7 @@
 #include "lwip/netdb.h"
 #include "lwip/netif.h"
 #include "lwip/sys.h"
-#elif defined(__SWITCH__) || defined(__3DS__)
+#elif defined(__SWITCH__) || defined(__3DS__) || defined(__WIIU__)
 #include <unistd.h>
 #include <netdb.h>
 #elif defined(__vita__)
@@ -59,7 +59,7 @@ int ports_get_host_addr(Address* addr, const char* iface_prefix) {
       break;
     }
   }
-#elif defined(__SWITCH__) || defined(__3DS__)
+#elif defined(__SWITCH__) || defined(__3DS__) || defined(__WIIU__)
   uint32_t ip = gethostid();
   if (ip != 0 && addr->family == AF_INET) {
       memcpy(&addr->sin.sin_addr, &ip, 4);

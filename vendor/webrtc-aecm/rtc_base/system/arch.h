@@ -22,6 +22,9 @@
 #define WEBRTC_ARCH_ARM64_FAMILY
 #define WEBRTC_ARCH_64_BITS
 #define WEBRTC_ARCH_LITTLE_ENDIAN
+#elif defined(__PPC__) // Kasumi: the Wii U
+#define WEBRTC_ARCH_32_BITS
+#define WEBRTC_ARCH_BIG_ENDIAN
 #else
 #error "Unsupported architecture for the trimmed WebRTC AECM build"
 #endif

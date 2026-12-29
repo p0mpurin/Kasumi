@@ -56,8 +56,8 @@ bool stream_profile_fps60_requested(void) { return g_fps60; }
  * DOOM Eternal lagged (report EM7YGV). */
 static bool sixty_sharp(void)
 {
-#if defined(__vita__)
-    /* The trim was for the 3DS's decoder; the Vita's keeps up. */
+#if defined(__vita__) || defined(__WIIU__)
+    /* The trim was for the 3DS's decoder; the Vita's and Wii U's keep up. */
     return false;
 #else
     return g_fps60 && g_bitrate == STREAM_BITRATE_SHARP_TEST;
@@ -94,8 +94,9 @@ static unsigned steady_rate(void)
  * within 1-1.8 Mbps. Steady modes hold a floor, like the official mode 0. */
 /* The Vita's Wi-Fi carries far more than the 3DS's (Moonlight runs it at
  * 5-10 Mbps), so Adaptive and Sharp start from higher floors there. The
- * steady modes keep the rates their names promise. */
-#if defined(__vita__)
+ * steady modes keep the rates their names promise. The Wii U's is at least
+ * the Vita's equal, and it can use a LAN adapter. */
+#if defined(__vita__) || defined(__WIIU__)
 #define ADAPTIVE_INITIAL 3500
 #define ADAPTIVE_MIN 3000
 #define ADAPTIVE_MAX 5000

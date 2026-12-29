@@ -276,6 +276,18 @@ static void begin_login(void)
     submit_job(NET_JOB_BEGIN_LOGIN, busy[current_service()], g_app.settings.provider, NULL);
 }
 
+/* Any HOME, sleep or applet event, or the keyboard: a long main-loop gap
+ * around one is not a stall (see watch_for_bugs). */
+static volatile unsigned g_apt_events;
+
+/* Typing takes as long as it takes: not a freeze to report. */
+static bool ask_keyboard(const PlatKeyboard *keyboard, char *text, size_t size)
+{
+    const bool confirmed = plat_keyboard(keyboard, text, size);
+    ++g_apt_events;
+    return confirmed;
+}
+
 /* Steam Link: the PC's address, typed in, for networks where the search
  * broadcast never reaches it (guest Wi-Fi, mesh routers, a firewall). */
 static void steam_type_address(void)
@@ -285,7 +297,7 @@ static void steam_type_address(void)
     const PlatKeyboard keyboard = {
         i18n_text("Your PC's IPv4 address"), i18n_text("Cancel"), i18n_text("Find PC"), 15, true, false
     };
-    if (!plat_keyboard(&keyboard, text, sizeof(text))) return;
+    if (!ask_keyboard(&keyboard, text, sizeof(text))) return;
     char choice[24];
     snprintf(choice, sizeof(choice), "pc:%s", text);
     submit_job(NET_JOB_BEGIN_LOGIN, "Asking that address for Steam...", choice, NULL);
@@ -318,7 +330,7 @@ static void search_catalog(void)
     const PlatKeyboard keyboard = {
         i18n_text(hint[current_service()]), i18n_text("Cancel"), i18n_text("Search"), 64, false, true
     };
-    if (!plat_keyboard(&keyboard, text, sizeof(text))) return;
+    if (!ask_keyboard(&keyboard, text, sizeof(text))) return;
     snprintf(g_app.search_text, sizeof(g_app.search_text), "%s", text);
     submit_job(NET_JOB_SEARCH, current_service() == SERVICE_GFN ? "Searching the GeForce NOW catalog..."
                : "Searching...", g_app.search_text, NULL);
@@ -2561,9 +2573,6 @@ static void phase_end(int phase)
  * needless reconnect. */
 static u64 g_loop_gap_grace_until;
 
-/* Any HOME, sleep or applet event: a long main-loop gap around one is not
- * a stall (see watch_for_bugs). */
-static volatile unsigned g_apt_events;
 /* The buttons held at the last input scan (see rosalina_combo). */
 static u32 g_last_held;
 

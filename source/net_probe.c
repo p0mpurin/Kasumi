@@ -51,12 +51,16 @@ static ProbeState state = {.socket_fd = -1};
 
 static u64 from_be64(u64 value)
 {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    return value; /* the Wii U */
+#else
     return __builtin_bswap64(value);
+#endif
 }
 
 static u64 to_be64(u64 value)
 {
-    return __builtin_bswap64(value);
+    return from_be64(value);
 }
 
 static bool same_peer(const struct sockaddr_in *a, const struct sockaddr_in *b)

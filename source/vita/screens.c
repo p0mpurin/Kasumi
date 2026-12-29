@@ -1149,7 +1149,11 @@ static void draw_options_sheet(const App *app, float p)
         "Turn the camera by touching the screen, in this game.",
         "Aim by turning the Vita, in this game only.",
         "How fast turning the Vita moves the camera here.",
+#if PLAT_PS_BUTTONS
         "Circle sends the pad's right button (position), or the bottom one (letters).",
+#else
+        "A sends the pad's right button (position), or the bottom one (letters).",
+#endif
         "Move any Vita button to any controller button. Tap to edit.",
         "",
     };
@@ -1355,7 +1359,11 @@ static void draw_settings_home(const App *app)
         if (!ui_image_tint((UiImage)(UI_IMAGE_SEC_CONTROLS + i), f.x + 12, f.y + 12, 0.8f, on ? UI_ACCENT : UI_TEXT_DIM))
             ui_text(f.x + 28, f.y + 14, 22, on ? UI_ACCENT : UI_TEXT_DIM, UI_ALIGN_CENTER, SECTION_INFO[i].kanji);
         const SettingEntry *h = section_header(i);
-        ui_label(f.x + 58, f.y + 16, 13, on ? UI_TEXT : UI_TEXT_DIM, UI_ALIGN_LEFT, h ? h->en : "");
+        /* A long name in a wide font is drawn smaller rather than past the edge
+         * (the 10 % is ui_label's letter spacing). */
+        const char *name = h ? h->en : "";
+        const float room = f.w - 58 - 8, width = ui_text_width(name, 13) + (float)strlen(name) * 1.3f;
+        ui_label(f.x + 58, f.y + 16, width > room ? 13 * room / width : 13, on ? UI_TEXT : UI_TEXT_DIM, UI_ALIGN_LEFT, name);
         ui_text_wrap(f.x + 12, f.y + 44, 12, on ? UI_TEXT_DIM : UI_TEXT_FAINT, UI_ALIGN_LEFT, f.w - 24, 3, 13,
                      section_summary(i));
     }
@@ -2270,6 +2278,7 @@ static void draw_controls_sheet(const App *app, float p)
     controls_row(y, "LEFT STICK", "Left stick"); y += dy;
     controls_row(y, "RIGHT STICK", s->gyro_mode != GFN_GYRO_OFF ? "Right stick + gyro" : "Right stick"); y += dy;
     controls_row(y, s->swap_shoulders ? "ZL ZR" : "L R", xbox ? "LB / RB" : "L1 / R1"); y += dy;
+#if PLAT_HAS_EXTRA_BUTTONS
     const char *extra = s->extra_buttons == EXTRA_BUTTONS_FRONT ? "screen edges, upper buttons"
                       : s->extra_buttons == EXTRA_BUTTONS_OFF ? "off (Settings > Controls)" : "rear touchpad, top corners";
     char line[96];
@@ -2279,6 +2288,10 @@ static void draw_controls_sheet(const App *app, float p)
              i18n_text(s->extra_buttons == EXTRA_BUTTONS_FRONT ? "screen edges, lower buttons"
                        : s->extra_buttons == EXTRA_BUTTONS_OFF ? "off" : "rear touchpad, bottom corners"));
     controls_row(y, "L3 R3", line); y += dy;
+#else
+    controls_row(y, s->swap_shoulders ? "L R" : "ZL ZR", xbox ? "LT / RT triggers" : "L2 / R2 triggers"); y += dy;
+    controls_row(y, "L3 R3", xbox ? "LS / RS click: press a stick in" : "L3 / R3: press a stick in"); y += dy;
+#endif
     controls_row(y, "START", xbox ? "Menu" : "Options"); y += dy;
     controls_row(y, "SELECT", xbox ? "View" : "Share / View"); y += dy;
     controls_row(y, "START+SELECT", "Hold for the stream menu (or tap the top handle)"); y += dy;

@@ -51,7 +51,8 @@ static void skip_scaling_list(BitReader *r, unsigned count)
 
 static bool parse_sps(const uint8_t *ebsp, size_t ebsp_size,
                       unsigned *width, unsigned *height,
-                      unsigned *profile, unsigned *level, unsigned *refs)
+                      unsigned *profile, unsigned *level, unsigned *refs,
+                      unsigned *matrix, bool *full_range)
 {
     uint8_t rbsp[512];
     size_t rbsp_size = 0;
@@ -123,13 +124,31 @@ static bool parse_sps(const uint8_t *ebsp, size_t ebsp_size,
     *profile = profile_idc;
     *level = level_idc;
     *refs = max_num_ref_frames;
+    /* The optional part (VUI), as far as the colours. */
+    *matrix = 2;
+    *full_range = false;
+    if (read_bits(&r, 1)) {
+        if (read_bits(&r, 1) && read_bits(&r, 8) == 255) read_bits(&r, 32);
+        if (read_bits(&r, 1)) read_bits(&r, 1);
+        if (read_bits(&r, 1)) {
+            read_bits(&r, 3);
+            const bool full = read_bits(&r, 1);
+            unsigned coefficients = 2;
+            if (read_bits(&r, 1)) {
+                read_bits(&r, 16);
+                coefficients = read_bits(&r, 8);
+            }
+            if (!r.error) {
+                *matrix = coefficients;
+                *full_range = full;
+            }
+        }
+    }
     return true;
 }
 
-bool h264_sps_dimensions(const uint8_t *data, size_t size,
-                         unsigned *width, unsigned *height,
-                         unsigned *profile, unsigned *level, unsigned *refs,
-                         uint32_t *signature)
+/* The first SPS in the data, without its header byte. */
+static bool find_sps(const uint8_t *data, size_t size, size_t *begin, size_t *stop)
 {
     for (size_t i = 0; i + 5 < size; ++i) {
         size_t header = 0;
@@ -140,12 +159,33 @@ bool h264_sps_dimensions(const uint8_t *data, size_t size,
         size_t end = header + 1;
         while (end + 3 < size && !(data[end] == 0 && data[end + 1] == 0 &&
                (data[end + 2] == 1 || (data[end + 2] == 0 && data[end + 3] == 1)))) end++;
-        uint32_t hash = 2166136261u;
-        for (size_t j = header; j < end; ++j) hash = (hash ^ data[j]) * 16777619u;
-        if (!parse_sps(data + header + 1, end - header - 1,
-                       width, height, profile, level, refs)) return false;
-        *signature = hash;
+        *begin = header + 1;
+        *stop = end;
         return true;
     }
     return false;
+}
+
+bool h264_sps_dimensions(const uint8_t *data, size_t size,
+                         unsigned *width, unsigned *height,
+                         unsigned *profile, unsigned *level, unsigned *refs,
+                         uint32_t *signature)
+{
+    size_t begin, end;
+    unsigned matrix;
+    bool full_range;
+    if (!find_sps(data, size, &begin, &end)) return false;
+    uint32_t hash = 2166136261u;
+    for (size_t j = begin - 1; j < end; ++j) hash = (hash ^ data[j]) * 16777619u;
+    if (!parse_sps(data + begin, end - begin, width, height, profile, level, refs, &matrix, &full_range)) return false;
+    *signature = hash;
+    return true;
+}
+
+bool h264_sps_colours(const uint8_t *data, size_t size, unsigned *matrix, bool *full_range)
+{
+    size_t begin, end;
+    unsigned width, height, profile, level, refs;
+    return find_sps(data, size, &begin, &end) &&
+           parse_sps(data + begin, end - begin, &width, &height, &profile, &level, &refs, matrix, full_range);
 }

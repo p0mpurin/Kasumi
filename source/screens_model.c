@@ -574,6 +574,70 @@ static const char *vita_description(const App *app, int setting)
         return NULL;
     }
 }
+#elif defined(__WIIU__)
+/* The same for the Wii U: it streams at the Vita's rates and has the 3DS's
+ * buttons. */
+static const char *wiiu_description(const App *app, int setting)
+{
+    const AppSettings *s = &app->settings;
+    switch (setting) {
+    case SETTING_MIC:
+        return s->mic
+            ? "Voice chat in games: MIC at the top of the picture (or in the stream menu) talks, tap again to mute "
+              "(starts muted). Use headphones, or your team hears the game. Next game."
+            : "Talk in games with voice chat, using the GamePad's microphone. Off: nothing is ever recorded.";
+    case SETTING_STATS:
+        return "Show frame rate, bitrate, ping and resent packets at the bottom of the picture while playing.";
+    case SETTING_BITRATE:
+        return s->bitrate_mode == STREAM_BITRATE_ADAPTIVE
+            ? "About 3-5 Mbps: a clean, detailed picture on home Wi-Fi. The default. Next launch."
+            : s->bitrate_mode == STREAM_BITRATE_SHARP_TEST
+            ? "About 5-8 Mbps: the sharpest picture. Best with a LAN adapter or a router nearby. Next launch."
+            : s->bitrate_mode == STREAM_BITRATE_STEADY_1000
+            ? "About 1 Mbps: smoothest on weak Wi-Fi or a phone hotspot, but soft on a TV. Next launch."
+            : "A fixed rate. If the stats show RESENT climbing, pick a lower one. Next launch.";
+    case SETTING_FRAME_RATE:
+        return s->fps60 ? "60 frames a second: smoother motion and quicker controls. Next launch."
+                        : "30 frames a second: a little more detail in each frame on weak Wi-Fi. Next launch.";
+    case SETTING_TOUCH_STICK_SIZE:
+        return s->touch_stick_size == 0 ? "A short drag turns at full speed: quick, for fast games."
+             : s->touch_stick_size == 2 ? "A long drag for full speed: finer control when aiming slowly."
+                                        : "How far you drag the touch camera for full speed. Medium suits most games.";
+    case SETTING_TOUCH_CAMERA:
+        return s->touch_camera == 0
+            ? "Touching the picture does nothing (except the mouse, when it is on)."
+            : s->touch_camera == 1
+            ? "Turn on TOUCH CAM in the stream menu, then touch and push like a stick: hold it out to keep turning. "
+              "Double-tap for R3."
+            : "Turn on TOUCH CAM in the stream menu, then drag to turn the camera; it stops when your finger does. "
+              "Double-tap for R3.";
+    case SETTING_GYRO:
+        return s->gyro_mode == GFN_GYRO_OFF
+            ? "Tilt and turn the GamePad to aim. Adds to the right stick; moves the mouse in mouse mode."
+            : s->gyro_mode == GFN_GYRO_ALWAYS
+            ? "Turning the GamePad always moves the camera. Great for shooters; hold it still when you don't aim."
+            : "Gyro only works while the aim trigger (ZL, or L when triggers are swapped) is held.";
+    case SETTING_GYRO_SPEED:
+        return "How fast turning the GamePad moves the camera. Start at Medium and lower it if aiming overshoots.";
+    case SETTING_THEME:
+        return "The colour and the wallpaper behind the menus. Seiji, Sakura, Kin, Ai, Fuji, Beni, Matcha, Kaki, Sumi, Shiro or Yuki.";
+    case SETTING_VOLUME:
+        return "Game audio volume in Kasumi, on top of the TV's and the GamePad's own.";
+    case SETTING_MUSIC: {
+        static char text[240];
+        const char *song = menu_audio_now_playing();
+        if (s->music_mode != MENU_MUSIC_OFF && song[0])
+            snprintf(text, sizeof(text), "Now playing: %.80s. X: next song. Your own MP3 or Opus songs in "
+                     "sd:/kasumi/music play instead.", song);
+        else
+            snprintf(text, sizeof(text), "Soft music in the menus that fades out when a game starts. Your own MP3 "
+                     "or Opus songs in sd:/kasumi/music play instead of the built-in ones.");
+        return text;
+    }
+    default:
+        return NULL;
+    }
+}
 #endif
 
 const char *setting_description(const App *app, int setting)
@@ -582,6 +646,9 @@ const char *setting_description(const App *app, int setting)
 #ifdef __vita__
     const char *vita = vita_description(app, setting);
     if (vita) return vita;
+#elif defined(__WIIU__)
+    const char *wiiu = wiiu_description(app, setting);
+    if (wiiu) return wiiu;
 #endif
     switch (setting) {
     case SETTING_LAYOUT:
@@ -1175,7 +1242,7 @@ const GuidePage GUIDE[GUIDE_PAGES] = {
 #endif
       "Settings > Network > Connection check tests your Wi-Fi.", -1 },
     { "遊", "遊び方", "IN A GAME",
-#if PLAT_HAS_EXTRA_BUTTONS
+#if PLAT_HAS_EXTRA_BUTTONS || defined(__WIIU__)
       "Hold START + SELECT, or tap the handle at the top, for the stream menu: screenshots, buttons, keyboard "
       "and quitting.",
 #else

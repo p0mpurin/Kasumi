@@ -6,12 +6,17 @@ build-aecm/
 build-vita/
 build-transport-vita/
 build-aecm-vita/
+build-wiiu/
+build-transport-wiiu/
+build-aecm-wiiu/
 *.elf
 *.3dsx
 *.smdh
 *.map
 *.cia
 *.vpk
+*.rpx
+*.wuhb
 # The HOME Menu shortcut template is linked into Kasumi (shortcut/Makefile).
 !resources/shortcut.cia
 *.log

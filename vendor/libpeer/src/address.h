@@ -9,10 +9,13 @@
 #include <sys/socket.h>
 #endif
 #include <stdint.h>
-#if defined(__3DS__)
-/* libctru exposes IPv4 sockets only. These types allow disabled IPv6 branches
+#if defined(__3DS__) || defined(__WIIU__)
+/* libctru (and wut) expose IPv4 sockets only. These types allow disabled IPv6 branches
  * to compile; the 3DS adapter only creates AF_INET candidates/sockets. */
 #define INET6_ADDRSTRLEN 46
+#ifndef AF_INET6
+#define AF_INET6 23 /* never opened; wut has no number for it */
+#endif
 struct in6_addr { uint8_t s6_addr[16]; };
 struct sockaddr_in6 {
   sa_family_t sin6_family;

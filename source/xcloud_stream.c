@@ -105,7 +105,10 @@ static size_t report_header(uint8_t *out, uint16_t type)
     put16(out, type);
     put32(out + 2, x.sequence++);
     const double ms = (double)ms_since_start();
-    memcpy(out + 6, &ms, sizeof(ms)); /* little-endian ARM: as on the wire */
+    /* Little-endian on the wire, whatever the console is. */
+    uint64_t bits;
+    memcpy(&bits, &ms, sizeof(bits));
+    for (unsigned i = 0; i < 8; ++i) out[6 + i] = (uint8_t)(bits >> (8 * i));
     return 14;
 }
 

@@ -25,6 +25,8 @@
  * far too big to send). */
 #if defined(__vita__)
 #define DUMP_DIR "ux0:data/kasumi/no-dumps"
+#elif defined(__WIIU__)
+#define DUMP_DIR APP_DATA_DIR "/no-dumps"
 #else
 #define DUMP_DIR "sdmc:/luma/dumps/arm11"
 #endif
