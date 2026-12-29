@@ -153,7 +153,7 @@ Kasumi is free and always will be. You can [support development on Ko-fi](https:
 
 ## Building
 
-Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`.
+Build for 3DS with devkitPro and `make`, or for Vita with VitaSDK and `tools/build-vita.sh`. A Wii U version is in development: it builds and runs in the Cemu emulator, but hasn't been tried on a console yet, so there is no download.
 
 [Build guide](docs/BUILDING.md) · [How Kasumi works](docs/HOW-KASUMI-WORKS.md) · [Technical notes](docs/TECHNICAL.md)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Kasumi.wuhb for the Wii U (any bash with CMake). Needs devkitPro's
-# wiiu-dev, wiiu-curl, wiiu-sdl2, ppc-libopus, ppc-freetype and ppc-libpng.
+# wiiu-dev, wiiu-curl, ppc-libopus, ppc-freetype and ppc-libpng.
 # First time: tools/build-transport-wiiu.sh and tools/build-aecm-wiiu.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."

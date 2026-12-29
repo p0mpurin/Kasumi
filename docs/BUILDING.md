@@ -33,7 +33,22 @@ bash tools/build-vita.sh
 
 `tools/build-vita.sh` produces `Kasumi.vpk`. The shared code lives in
 `source/`; each console's side of `include/platform.h` is in `source/3ds/`
-and `source/vita/`.
+and `source/vita/` (`source/wiiu/` for the Wii U).
+
+The Wii U version is in development and hasn't been tried on a console yet.
+It needs devkitPro's `wiiu-dev`, `wiiu-curl`, `ppc-libopus`, `ppc-freetype`
+and `ppc-libpng`:
+
+```sh
+bash tools/build-transport-wiiu.sh
+bash tools/build-aecm-wiiu.sh
+bash tools/build-wiiu.sh
+```
+
+That makes `Kasumi.wuhb`, for a console with Aroma (in `sd:/wiiu/apps/`) or
+the Cemu emulator. Kasumi keeps its files in `sd:/kasumi`. In Cemu, use
+`--force-interpreter` to try Steam Link: with its recompiler on, Cemu ends
+the search for a PC too early.
 
 To publish a release, set the version in the Makefile, write
 `docs/releases/v<version>.md`, and run `bash tools/make-release.sh` (with

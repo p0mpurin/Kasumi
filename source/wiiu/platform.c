@@ -202,8 +202,8 @@ bool plat_ip_info(u32 *ip, u32 *mask, u32 *broadcast)
     u32 address = 0;
     if (!NNResult_IsSuccess(ACGetAssignedAddress(&address)) || !address) return false;
     /* The netmask isn't offered: a home network's. */
-    *ip = address;
-    *mask = 0xFFFFFF00u;
-    *broadcast = address | 0xFFu;
+    if (ip) *ip = address;
+    if (mask) *mask = 0xFFFFFF00u;
+    if (broadcast) *broadcast = address | 0xFFu;
     return true;
 }
