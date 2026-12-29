@@ -276,7 +276,8 @@ static void begin_login(void)
     submit_job(NET_JOB_BEGIN_LOGIN, busy[current_service()], g_app.settings.provider, NULL);
 }
 
-/* Counts what stops the main loop from outside: HOME, sleep, a keyboard. */
+/* Any HOME, sleep or applet event, or the keyboard: a long main-loop gap
+ * around one is not a stall (see watch_for_bugs). */
 static volatile unsigned g_apt_events;
 
 /* Typing takes as long as it takes: not a freeze to report. */
@@ -2572,8 +2573,6 @@ static void phase_end(int phase)
  * needless reconnect. */
 static u64 g_loop_gap_grace_until;
 
-/* Any HOME, sleep or applet event: a long main-loop gap around one is not
- * a stall (see watch_for_bugs). */
 /* The buttons held at the last input scan (see rosalina_combo). */
 static u32 g_last_held;
 
